@@ -56,3 +56,61 @@ fila_ej = int(df.index[df["slug"] == "Givenchy/Amarige"][0])
 top, sims = vecinos_acordes(fila_ej)
 print("\nVecinos por acordes de", df.loc[fila_ej, "slug"])
 print(df.loc[top, ["slug", "collection"]].assign(coseno=sims[top].round(3)).to_string())
+
+# %% [markdown]
+# ## Fase 2: evaluador con reminds_me_of como verdad de campo
+# Reglas (CLAUDE.md): up_votes > down_votes, votos totales >= 20,
+# perfume dentro del catálogo; solo se evalúan perfumes con >= 3 relevantes.
+
+# %%
+MIN_VOTOS = 20
+MIN_RELEVANTES = 3
+K = 10
+
+ids_catalogo = set(df["id"])
+
+
+def relevantes_de(fila):
+    """Filas del catálogo que la comunidad dice que 'le recuerdan' a este perfume."""
+    pid = df.at[fila, "id"]
+    rel = []
+    for r in df.at[fila, "similar"]["reminds_me_of"]:
+        votos = r["up_votes"] + r["down_votes"]
+        if (r["up_votes"] > r["down_votes"] and votos >= MIN_VOTOS
+                and r["id"] in ids_catalogo and r["id"] != pid):
+            rel.append(int(id_a_fila[r["id"]]))
+    return set(rel)
+
+
+verdad = {i: relevantes_de(i) for i in range(len(df))}
+verdad = {i: rel for i, rel in verdad.items() if len(rel) >= MIN_RELEVANTES}
+
+n_rel = pd.Series({i: len(r) for i, r in verdad.items()})
+print(f"\nPerfumes evaluables: {len(verdad)} de {len(df)} "
+      f"({len(verdad) / len(df):.1%})")
+print("Relevantes por perfume evaluable:")
+print(n_rel.describe().round(1).to_string())
+
+# %%
+def evaluar(recomendador, k=K):
+    """recomendador(fila, k) -> lista de k filas (sin incluir la propia).
+    Devuelve hit rate@k y recall@k promediados sobre los perfumes evaluables."""
+    hits, recalls = [], []
+    for fila, rel in verdad.items():
+        top = list(recomendador(fila, k))[:k]
+        assert fila not in top, "El recomendador devolvió el propio perfume"
+        aciertos = len(rel.intersection(top))
+        hits.append(aciertos > 0)
+        recalls.append(aciertos / min(len(rel), k))  # techo alcanzable = 1
+    return {f"hit_rate@{k}": float(np.mean(hits)),
+            f"recall@{k}": float(np.mean(recalls))}
+
+
+# %%
+# Prueba de cordura: un oráculo que devuelve los relevantes debe sacar 1.0
+def oraculo(fila, k):
+    return sorted(verdad[fila])[:k]
+
+
+print("\nOráculo (debe ser 1.0):", evaluar(oraculo))
+
