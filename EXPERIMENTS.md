@@ -234,3 +234,48 @@ En los tres casos, 0 de 1000 remuestreos dan diferencia ≤ 0.
 
 - β = 1.0 es el extremo de la rejilla probada: podría rendir aún más con β > 1.
 - 574 de las 1,125 notas aparecen en < 5 perfumes (no se filtraron).
+
+---
+
+## Exp 2b — Acordes vs acordes+notas sin perfumes de la misma marca (2026-11-30)
+
+**Qué cambió:** misma comparación que Exp 2 (acordes Exp 1b vs acordes+notas β = 1.0),
+pero para cada perfume consultado se excluyen de los **candidatos** y de los **relevantes**
+los perfumes de su misma marca (`brand`, 923 marcas sin variantes). Siguen siendo
+evaluables los que conservan >= 3 relevantes. Solo desarrollo.
+Script: `scripts/exp02b_sin_misma_marca.py`.
+
+**Pregunta:** ¿la mejora de las notas viene de encontrar flankers de la misma marca
+(listas de notas casi idénticas) o también parecidos entre marcas?
+
+**Predicción previa:** quedan ~1,600–1,800 evaluables; hit rate ~0.30 (acordes) y
+~0.37 (acordes+notas); la ventaja de las notas se reduce a ~+5–7 pp pero sigue siendo real.
+
+### Datos
+
+- 2,651 de 13,075 relevantes de desarrollo (20.3 %) son de la misma marca.
+- Evaluables sin misma marca: **1,894 de 2,453 (77.2 %)**.
+
+### Resultados (1,894 perfumes de desarrollo, sin misma marca)
+
+| Modelo | hit rate@10 | recall@10 |
+|---|---|---|
+| Exp 1b acordes | 0.3949 | 0.1317 |
+| **Exp 2 acordes+notas, β = 1.0** | **0.4852** | **0.1730** |
+
+| Diferencia (acordes+notas − acordes) | Valor | IC 95 % | Remuestreos ≤ 0 |
+|---|---|---|---|
+| hit rate@10 | +0.0903 | [+0.0697, +0.1098] | 0 % |
+| recall@10 | +0.0413 | [+0.0336, +0.0483] | 0 % |
+
+### Conclusión
+
+- **La mejora de las notas no depende de la misma marca.** Sin flankers la ganancia es
+  +9.0 pp de hit rate (+23 % relativo) y +4.1 pp de recall (+31 % relativo), prácticamente
+  igual que con todas las marcas (+9.9 pp, +22 %; +4.8 pp, +31 %).
+- Ambos modelos bajan (la tarea es más difícil), pero menos de lo previsto: 0.395 y 0.485
+  frente a 0.30 y 0.37 predichos. La predicción subestimó a los dos modelos.
+- Para el producto: las notas ayudan a encontrar **alternativas de otras marcas**, que es
+  justamente lo que interesa a quien busca "parecidos a uno".
+- Los valores absolutos no son directamente comparables con Exp 2 (subconjunto y
+  candidatos distintos); lo comparable es la diferencia pareada.
