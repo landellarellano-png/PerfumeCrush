@@ -114,3 +114,47 @@ def oraculo(fila, k):
 
 print("\nOráculo (debe ser 1.0):", evaluar(oraculo))
 
+# %% [markdown]
+# ## Fase 3: tres líneas base (aleatorio, popularidad, acordes)
+
+# %%
+# 1) Aleatorio: k perfumes al azar, sin el propio
+def hacer_aleatorio(semilla):
+    rng = np.random.default_rng(semilla)
+
+    def recomendar(fila, k):
+        cand = rng.choice(len(df), size=k + 1, replace=False)
+        return [c for c in cand if c != fila][:k]
+    return recomendar
+
+
+# 2) Popularidad: siempre los más votados (people), sin el propio
+orden_popular = np.argsort(-df["people"].to_numpy())
+
+
+def popularidad(fila, k):
+    return [c for c in orden_popular[:k + 1] if c != fila][:k]
+
+
+# 3) Acordes (baseline v0): vecinos por coseno sobre strength/100
+def acordes_coseno(fila, k):
+    top, _ = vecinos_acordes(fila, k)
+    return top
+
+
+# %%
+# El aleatorio tiene varianza: lo repetimos con 5 semillas
+res_aleatorio = pd.DataFrame([evaluar(hacer_aleatorio(s)) for s in range(42, 47)])
+
+# Valor esperado teórico del recall aleatorio: k / (N - 1)
+print(f"\nRecall@10 aleatorio teórico ~ {K / (len(df) - 1):.4f}")
+
+resultados = pd.DataFrame({
+    "aleatorio (media 5 semillas)": res_aleatorio.mean(),
+    "popularidad": pd.Series(evaluar(popularidad)),
+    "acordes coseno (v0)": pd.Series(evaluar(acordes_coseno)),
+}).T
+print("\nDesviación del aleatorio entre semillas:")
+print(res_aleatorio.std().round(4).to_string())
+print(f"\nResultados sobre {len(verdad)} perfumes evaluables:")
+print(resultados.round(4).to_string())
