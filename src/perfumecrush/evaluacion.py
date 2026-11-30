@@ -126,3 +126,30 @@ def bootstrap_pareado(por_base, por_nuevo, n_remuestreos=1000, semilla=42):
         "IC95 superior": np.percentile(dif_boot, 97.5, axis=0),
         "fracción remuestreos <= 0": (dif_boot <= 0).mean(axis=0),
     }, index=por_base.columns)
+
+
+# ------------------------------------------------------------------ notas
+def _pesos_notas(notas):
+    """{slug: weight/100}: niveles + lista plana; repetidas -> máximo;
+    si todos los pesos son 0, cada nota vale 1 (presencia)."""
+    todas = [n for nivel in ("top", "middle", "base")
+             for n in notas["tiered"].get(nivel) or []]
+    todas += notas.get("flat") or []
+    pesos = {}
+    for n in todas:
+        pesos[n["slug"]] = max(pesos.get(n["slug"], 0), n["weight"] / 100)
+    if pesos and all(p == 0 for p in pesos.values()):
+        pesos = {s: 1.0 for s in pesos}
+    return pesos
+
+
+def matriz_notas(df):
+    """Matriz (perfumes x notas) con las reglas de Exp 2, sin IDF ni normalizar."""
+    pesos_por_perfume = df["notes"].apply(_pesos_notas)
+    notas = sorted({s for p in pesos_por_perfume for s in p})
+    col = {s: j for j, s in enumerate(notas)}
+    M = np.zeros((len(df), len(notas)), dtype=np.float32)
+    for i, p in enumerate(pesos_por_perfume):
+        for s, w in p.items():
+            M[i, col[s]] = w
+    return M, notas

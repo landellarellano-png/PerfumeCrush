@@ -279,3 +279,44 @@ Script: `scripts/exp02b_sin_misma_marca.py`.
   justamente lo que interesa a quien busca "parecidos a uno".
 - Los valores absolutos no son directamente comparables con Exp 2 (subconjunto y
   candidatos distintos); lo comparable es la diferencia pareada.
+
+---
+
+## Exp 2c — Ampliar β a {1.5, 2, 3} (2026-11-30)
+
+**Qué cambió:** misma representación que Exp 2 (acordes Exp 1b + notas IDF), con
+β ∈ {1.5, 2, 3}, comparados contra β = 1.0. Solo desarrollo, evaluación estándar.
+La matriz de notas pasa al módulo común (`matriz_notas`, mismas reglas que Exp 2).
+Script: `scripts/exp02c_beta.py`.
+
+**Predicción previa:** β = 1.5 iguala o mejora ligeramente a 1.0; β = 3 queda por debajo.
+**Regla de elección (fijada antes):** mayor recall@10, pero solo se cambia de β = 1.0 si el
+bootstrap pareado contra 1.0 es significativo en recall.
+
+### Resultados (desarrollo, 2,453 perfumes)
+
+| β | peso de las notas β²/(1+β²) | hit rate@10 | recall@10 |
+|---|---|---|---|
+| 0.5 (Exp 2) | 0.20 | 0.5283 | 0.1924 |
+| **1.0** | **0.50** | **0.5499** | **0.2020** |
+| 1.5 | 0.69 | 0.5357 | 0.1974 |
+| 2.0 | 0.80 | 0.5296 | 0.1938 |
+| 3.0 | 0.90 | 0.5202 | 0.1882 |
+
+### Bootstrap pareado contra β = 1.0 (1000 remuestreos, semilla 42)
+
+| Comparación | Δ hit rate@10 [IC 95 %] | Δ recall@10 [IC 95 %] |
+|---|---|---|
+| β = 1.5 − 1.0 | −0.0143 [−0.0232, −0.0061] | −0.0046 [−0.0077, −0.0016] |
+| β = 2.0 − 1.0 | −0.0204 [−0.0314, −0.0110] | −0.0082 [−0.0125, −0.0044] |
+| β = 3.0 − 1.0 | −0.0298 [−0.0416, −0.0183] | −0.0138 [−0.0185, −0.0095] |
+
+### Conclusión
+
+- **Se mantiene β = 1.0.** Todo β > 1 empeora de forma significativa en ambas métricas, y el
+  empeoramiento crece con β. La predicción de que β = 1.5 igualaría a 1.0 fue incorrecta.
+- La curva tiene su máximo cerca de β = 1 (rejilla 0.5–3): acordes y notas aportan
+  información complementaria y conviene que pesen igual. Ni el resumen (acordes) ni el
+  detalle (notas) bastan por sí solos.
+- Con 5 valores de β probados en desarrollo, el 0.5499 / 0.2020 es algo optimista;
+  la referencia sigue siendo **Exp 2, β = 1.0**.
