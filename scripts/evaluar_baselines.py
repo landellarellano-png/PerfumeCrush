@@ -158,3 +158,24 @@ print("\nDesviación del aleatorio entre semillas:")
 print(res_aleatorio.std().round(4).to_string())
 print(f"\nResultados sobre {len(verdad)} perfumes evaluables:")
 print(resultados.round(4).to_string())
+
+# %% [markdown]
+# ## Fase 3b: referencia con similar.also_liked (señal colaborativa de Fragrantica)
+
+# %%
+# 4) also_liked: "a quien le gustó este, también le gustó...", en el orden de Fragrantica
+def also_liked(fila, k):
+    pid = df.at[fila, "id"]
+    filas = [int(id_a_fila[r["id"]]) for r in df.at[fila, "similar"]["also_liked"]
+             if r["id"] in ids_catalogo and r["id"] != pid]
+    return filas[:k]
+
+
+# ¿Cuántos candidatos dentro del catálogo tiene also_liked en los perfumes evaluables?
+largo_al = pd.Series({f: len(also_liked(f, K)) for f in verdad})
+print(f"\nalso_liked con < {K} candidatos en catálogo: {(largo_al < K).mean():.1%} "
+      f"(media {largo_al.mean():.1f})")
+
+resultados.loc["also_liked (Fragrantica)"] = pd.Series(evaluar(also_liked))
+print(f"\nResultados sobre {len(verdad)} perfumes evaluables:")
+print(resultados.round(4).to_string())
