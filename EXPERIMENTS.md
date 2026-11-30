@@ -320,3 +320,56 @@ bootstrap pareado contra 1.0 es significativo en recall.
   detalle (notas) bastan por sí solos.
 - Con 5 valores de β probados en desarrollo, el 0.5499 / 0.2020 es algo optimista;
   la referencia sigue siendo **Exp 2, β = 1.0**.
+
+---
+
+## Exp 3 — Evaluación final en prueba (2026-11-30)
+
+**Qué cambió:** se abre por primera y única vez la parte de prueba (1,051 perfumes).
+Modelos congelados tal como se eligieron en desarrollo, sin ningún ajuste posterior.
+Script: `scripts/exp03_prueba.py`. Protocolo:
+1. El script se verificó en desarrollo: reproduce exactamente Exp 0b, 1b y 2.
+2. Se congeló en un commit (`dd63259`) **antes** de ejecutarlo sobre prueba.
+3. Se ejecutó una vez sobre prueba; salida guardada en `data/resultados/exp03_prueba.txt`.
+
+**Predicción previa:** se mantiene el orden; acordes+notas baja algo respecto a desarrollo
+(~0.53–0.55) por haber elegido β mirando desarrollo.
+
+### Resultados (prueba, 1,051 perfumes)
+
+| Modelo | hit rate@10 | recall@10 | (desarrollo: hit / recall) |
+|---|---|---|---|
+| Popularidad | 0.0504 | 0.0122 | 0.0461 / 0.0101 |
+| also_liked (Fragrantica) | 0.4862 | 0.1351 | 0.4598 / 0.1272 |
+| Acordes v0 | 0.4186 | 0.1391 | 0.4468 / 0.1470 |
+| Acordes IDF (1b) | 0.4291 | 0.1385 | 0.4509 / 0.1537 |
+| **Acordes+notas β = 1.0** | **0.5024** | **0.1834** | 0.5499 / 0.2020 |
+
+### Bootstrap pareado: acordes+notas − otros (1000 remuestreos, semilla 42)
+
+| Contra | Δ hit rate@10 [IC 95 %] | Δ recall@10 [IC 95 %] |
+|---|---|---|
+| Popularidad | +0.4520 [+0.4186, +0.4872] | +0.1712 [+0.1575, +0.1858] |
+| also_liked | +0.0162 [−0.0266, +0.0590] | **+0.0483 [+0.0318, +0.0655]** |
+| Acordes v0 | +0.0837 [+0.0571, +0.1123] | +0.0443 [+0.0329, +0.0554] |
+| Acordes IDF (1b) | +0.0733 [+0.0475, +0.0990] | +0.0449 [+0.0343, +0.0543] |
+
+### Conclusión
+
+- **El modelo final (acordes+notas, β = 1.0) es el mejor en prueba:** 0.502 hit rate y
+  0.183 recall. Supera con claridad a todas las variantes de solo acordes (+7–8 pp hit,
+  +4.4 pp recall) y a popularidad.
+- **Contra also_liked:** empata en hit rate (IC incluye 0) y gana en recall (+4.8 pp, IC > 0),
+  sin usar datos de comportamiento y funcionando con perfumes nuevos.
+- **La caída respecto a desarrollo (−4.8 pp hit) no es solo optimismo por elegir β:**
+  acordes v0, que nunca se ajustó, también cae (−2.8 pp) y also_liked sube (+2.6 pp).
+  Parte de la diferencia es que la muestra de prueba es algo más difícil para el contenido;
+  el resto (~2 pp) es compatible con el optimismo de selección y con ruido
+  (EE del hit rate en prueba ≈ 0.015).
+- **Lo que no se replicó:** la mejora de IDF en recall (Exp 1, +0.69 pp en desarrollo) no
+  aparece en prueba (0.1385 vs 0.1391). Era un efecto pequeño; IDF se mantiene porque
+  forma parte del modelo final validado, pero su aporte aislado no está demostrado.
+- Predicción: orden correcto salvo also_liked, que en prueba supera a acordes solos;
+  la caída de acordes+notas fue mayor de lo previsto (0.502 vs 0.53–0.55).
+- **Este es el número a reportar en el portafolio.** La parte de prueba queda consumida:
+  futuras mejoras deberán validarse con una nueva partición o datos nuevos.
