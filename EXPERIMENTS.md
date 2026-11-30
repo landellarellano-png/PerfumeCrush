@@ -68,3 +68,36 @@ La unión de los dos acierta en el **68.3 %** de los perfumes.
 
 - Mejoras del vector de contenido (p. ej. notas, ponderación de acordes).
 - Combinación contenido + señal colaborativa.
+
+---
+
+## Exp 0b — Líneas base solo sobre desarrollo (2026-11-30)
+
+**Qué cambió:** se crea una partición fija de los 3,504 perfumes evaluables
+(`scripts/crear_split.py`, semilla 42, ids en `data/split.json`):
+**desarrollo 2,453 (70 %)** y **prueba 1,051 (30 %)**. Solo se parten los perfumes
+*consultados*; los candidatos siguen siendo los 11,144 del catálogo.
+Desde aquí se reporta solo sobre desarrollo; la prueba no se toca hasta que se pida.
+Mismas reglas y modelos que Exp 0. Script: `scripts/exp00b_baselines_dev.py`.
+
+Las dos partes son comparables: relevantes por perfume 5.33 (dev) vs 5.48 (prueba);
+mediana de `people` 1,129 vs 1,156.
+
+### Resultados (2,453 perfumes de desarrollo)
+
+| Modelo | hit rate@10 | recall@10 | EE hit rate |
+|---|---|---|---|
+| Aleatorio (5 semillas) | 0.0050 (±0.0015) | 0.0010 (±0.0003) | 0.0014 |
+| Popularidad | 0.0461 | 0.0101 | 0.0042 |
+| **Acordes coseno (v0)** | 0.4468 | **0.1470** | 0.0100 |
+| also_liked (Fragrantica) | **0.4598** | 0.1272 | 0.0101 |
+
+EE = error estándar de una proporción, sqrt(p(1−p)/n).
+
+### Conclusión
+
+- Los números cambian poco respecto a Exp 0 (acordes v0: 0.438 → 0.447 hit, 0.145 → 0.147 recall).
+- El error estándar del hit rate sube de ~0.0085 a ~0.0100 (factor sqrt(3504/2453) ≈ 1.2).
+- La ventaja de also_liked en hit rate baja a 1.3 pp, del orden de un error estándar:
+  en desarrollo ya no es claramente distinta de acordes v0. Acordes sigue ganando en recall.
+- **Referencia para los próximos experimentos: acordes v0 en desarrollo = 0.4468 / 0.1470.**
