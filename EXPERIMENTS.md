@@ -182,3 +182,55 @@ Solo cambia la métrica de 5 perfumes de desarrollo (los 2 afectados directament
   (1 perfume) no se interpreta como un empeoramiento real.
 - Como métrica, Exp 1 y Exp 1b son equivalentes. La decisión entre ambos es de
   limpieza de datos, no de rendimiento.
+
+---
+
+## Exp 2 — Notas como segundo bloque (2026-11-30)
+
+**Qué cambió:** al bloque de acordes de Exp 1b (IDF, df >= 5) se le añade un bloque de notas.
+- Notas: niveles top/middle/base + lista plana (1,741 perfumes solo tienen plana),
+  identificadas por `slug`; 1,125 notas distintas, 8.3 con peso > 0 por perfume.
+- Peso por nota = `weight/100 × idf_nota` (IDF suavizado sobre el catálogo; rango 1.86–10.32).
+- Nota repetida entre niveles (958 perfumes) → peso máximo (decisión del usuario).
+- Si todos los pesos del perfume son 0 (56 perfumes), cada nota vale 1 (presencia).
+  Notas con weight 0 en perfumes con otros pesos > 0 valen 0.
+- Cada bloque se normaliza L2, las notas se multiplican por β y se concatenan:
+  `sim = (cos_acordes + β²·cos_notas) / (1 + β²)`.
+- β ∈ {0.5, 1.0}, elegido en desarrollo. Script: `scripts/exp02_notas.py`.
+
+**Predicción previa:** mejoran hit rate y recall; gana β = 0.5 (notas más ruidosas).
+
+### Resultados (desarrollo, 2,453 perfumes)
+
+| Modelo | hit rate@10 | recall@10 |
+|---|---|---|
+| Exp 1b (solo acordes) | 0.4509 | 0.1537 |
+| Exp 2, β = 0.5 | 0.5283 | 0.1924 |
+| **Exp 2, β = 1.0** | **0.5499** | **0.2020** |
+
+### Bootstrap pareado (1000 remuestreos, semilla 42)
+
+| Comparación | Δ hit rate@10 [IC 95 %] | Δ recall@10 [IC 95 %] |
+|---|---|---|
+| β = 0.5 − Exp 1b | +0.0775 [+0.0636, +0.0925] | +0.0388 [+0.0342, +0.0444] |
+| β = 1.0 − Exp 1b | **+0.0991 [+0.0827, +0.1174]** | **+0.0484 [+0.0418, +0.0553]** |
+| β = 1.0 − β = 0.5 | +0.0216 [+0.0098, +0.0338] | +0.0096 [+0.0045, +0.0147] |
+
+En los tres casos, 0 de 1000 remuestreos dan diferencia ≤ 0.
+
+### Conclusión
+
+- **Las notas son la mayor mejora hasta ahora:** +9.9 pp de hit rate (+22 % relativo) y
+  +4.8 pp de recall (+31 % relativo) frente a solo acordes. Diferencias claramente reales.
+- **β elegido = 1.0** (acordes y notas pesan igual); supera a β = 0.5 en ambas métricas
+  con IC por encima de 0. La predicción de β = 0.5 fue incorrecta.
+- El contenido (0.550 hit) supera ya a also_liked en desarrollo (0.460, Exp 0b),
+  sin usar datos de comportamiento.
+- Nota metodológica: β se eligió mirando desarrollo, así que 0.5499 / 0.2020 es
+  ligeramente optimista; el número honesto saldrá de prueba cuando se pida.
+- **Nueva referencia: Exp 2 con β = 1.0 → 0.5499 / 0.2020.**
+
+### Abierto
+
+- β = 1.0 es el extremo de la rejilla probada: podría rendir aún más con β > 1.
+- 574 de las 1,125 notas aparecen en < 5 perfumes (no se filtraron).
