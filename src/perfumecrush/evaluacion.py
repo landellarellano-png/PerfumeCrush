@@ -100,3 +100,29 @@ def evaluar_por_perfume(recomendador, verdad, filas, k=K):
 def evaluar(recomendador, verdad, filas, k=K):
     """Promedios de hit rate@k y recall@k sobre las filas dadas."""
     return evaluar_por_perfume(recomendador, verdad, filas, k).mean().to_dict()
+
+
+# ------------------------------------------------------------ ponderación
+def idf_suavizado(X):
+    """idf = ln((1 + N) / (1 + df)) + 1, con df = filas donde la columna es > 0."""
+    doc_freq = (X > 0).sum(axis=0)
+    return np.log((1 + X.shape[0]) / (1 + doc_freq)) + 1
+
+
+# ------------------------------------------------------- bootstrap pareado
+def bootstrap_pareado(por_base, por_nuevo, n_remuestreos=1000, semilla=42):
+    """IC 95 % de la diferencia media (nuevo - base) remuestreando perfumes.
+
+    por_base y por_nuevo: salidas de evaluar_por_perfume sobre las mismas filas.
+    """
+    assert (por_base.index == por_nuevo.index).all()
+    rng = np.random.default_rng(semilla)
+    dif = (por_nuevo - por_base).to_numpy()
+    idx = rng.integers(0, len(dif), size=(n_remuestreos, len(dif)))
+    dif_boot = dif[idx].mean(axis=1)
+    return pd.DataFrame({
+        "diferencia": dif.mean(axis=0),
+        "IC95 inferior": np.percentile(dif_boot, 2.5, axis=0),
+        "IC95 superior": np.percentile(dif_boot, 97.5, axis=0),
+        "fracción remuestreos <= 0": (dif_boot <= 0).mean(axis=0),
+    }, index=por_base.columns)

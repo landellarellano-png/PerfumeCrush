@@ -146,3 +146,39 @@ En hit rate: 138 perfumes pasan de fallo a acierto y 127 de acierto a fallo.
 
 - Hay acordes que aparecen en 1–2 perfumes y parecen ruido o variantes de otros
   ("Pear", "spice", "foresty", "asphault"). Con IDF pesan ~9.6. No se tocaron.
+
+---
+
+## Exp 1b — IDF sin acordes raros, df < 5 (2026-11-30)
+
+**Qué cambió:** igual que Exp 1, pero se eliminan los 16 acordes que aparecen en menos de
+5 perfumes antes de calcular IDF: Pear, asphault, clay, foresty, gasoline, hot iron, milky,
+oily, paper, plastic, rubber, sake, spice, tennis ball, varnish, vinyl.
+Afectan a 29 perfumes del catálogo (2 de ellos son consultas de desarrollo); ninguno queda
+sin acordes. El IDF de los acordes restantes no cambia. Comparado contra Exp 1.
+Script: `scripts/exp01b_idf_sin_raros.py`.
+
+**Predicción previa:** ningún cambio detectable (afecta a muy pocos perfumes).
+
+### Resultados (desarrollo, 2,453 perfumes)
+
+| Modelo | hit rate@10 | recall@10 |
+|---|---|---|
+| Exp 1 (IDF) | 0.4513 | 0.1538 |
+| Exp 1b (IDF, df >= 5) | 0.4509 | 0.1537 |
+
+| Diferencia 1b − 1 | Valor | IC 95 % | Remuestreos ≤ 0 |
+|---|---|---|---|
+| hit rate@10 | −0.0004 | [−0.0012, 0.0000] | 100 % |
+| recall@10 | −0.0002 | [−0.0006, +0.0002] | 87 % |
+
+Solo cambia la métrica de 5 perfumes de desarrollo (los 2 afectados directamente y otros
+3 cuyo top 10 incluía o excluye a alguno de los 29 perfumes modificados).
+
+### Conclusión
+
+- Sin efecto práctico: −0.0004 en hit rate equivale a 1 perfume de 2,453 que pierde su acierto.
+  El IC del hit rate toca el 0 por arriba; con un cambio tan pequeño y discreto
+  (1 perfume) no se interpreta como un empeoramiento real.
+- Como métrica, Exp 1 y Exp 1b son equivalentes. La decisión entre ambos es de
+  limpieza de datos, no de rendimiento.
