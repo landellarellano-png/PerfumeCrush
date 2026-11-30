@@ -101,3 +101,48 @@ EE = error estándar de una proporción, sqrt(p(1−p)/n).
 - La ventaja de also_liked en hit rate baja a 1.3 pp, del orden de un error estándar:
   en desarrollo ya no es claramente distinta de acordes v0. Acordes sigue ganando en recall.
 - **Referencia para los próximos experimentos: acordes v0 en desarrollo = 0.4468 / 0.1470.**
+
+---
+
+## Exp 1 — Acordes ponderados con IDF (2026-11-30)
+
+**Qué cambió:** cada acorde se multiplica por su IDF antes de normalizar y usar coseno:
+peso = `(strength/100) × idf`, con `idf = ln((1+N)/(1+df)) + 1` (variante suavizada de
+scikit-learn), N = 11,144 perfumes del catálogo, df = perfumes en que aparece el acorde.
+No usa votos de `reminds_me_of` (sin fuga). Solo desarrollo (2,453 perfumes).
+Script: `scripts/exp01_idf.py`.
+
+**Hipótesis:** compartir un acorde raro es más informativo que compartir uno común.
+Predicción previa: mejora un poco el recall.
+
+IDF va de 1.40 (woody, en 7,461 perfumes) a 9.63 (acordes en 1 solo perfume).
+
+### Resultados (desarrollo)
+
+| Modelo | hit rate@10 | recall@10 |
+|---|---|---|
+| Acordes v0 (Exp 0b) | 0.4468 | 0.1470 |
+| **Acordes IDF** | **0.4513** | **0.1538** |
+
+### Bootstrap pareado (1000 remuestreos de perfumes, semilla 42)
+
+| Métrica | Diferencia IDF − v0 | IC 95 % | Remuestreos ≤ 0 |
+|---|---|---|---|
+| hit rate@10 | +0.0045 | [−0.0102, +0.0188] | 26.4 % |
+| recall@10 | **+0.0069** | **[+0.0017, +0.0121]** | 0.3 % |
+
+En hit rate: 138 perfumes pasan de fallo a acierto y 127 de acierto a fallo.
+
+### Conclusión
+
+- **El recall mejora de forma real**: +0.69 pp (≈ +4.7 % relativo), con el IC 95 % por encima de 0.
+  Se cumple la predicción.
+- **El hit rate no cambia de forma detectable**: el IC incluye el 0. IDF reordena
+  (≈ 265 perfumes cambian de acierto/fallo, casi equilibrados) más que acertar en perfumes nuevos.
+- Lectura: IDF ayuda a encontrar *más* parecidos donde ya se acertaba alguno.
+- Ganancia pequeña pero sin coste: candidato a nueva referencia de contenido.
+
+### Abierto
+
+- Hay acordes que aparecen en 1–2 perfumes y parecen ruido o variantes de otros
+  ("Pear", "spice", "foresty", "asphault"). Con IDF pesan ~9.6. No se tocaron.
