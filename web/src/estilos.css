@@ -1,0 +1,155 @@
+/* PerfumeCrush — estilos de la página "parecidos a uno". Sin frameworks. */
+
+:root {
+  --fondo: #faf7f4;
+  --superficie: #ffffff;
+  --texto: #2b2422;
+  --suave: #6b5f5a;
+  --borde: #e4dcd6;
+  --acento: #8a3b52;        /* granate perfume */
+  --acento-claro: #f3e6ea;
+  --radar: #2f5d62;
+  --radar-claro: #e3eff0;
+  --aviso: #7a5a12;
+  --aviso-claro: #f7efd9;
+  --radio: 12px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #1c1918;
+    --superficie: #26211f;
+    --texto: #f1ebe7;
+    --suave: #b3a7a1;
+    --borde: #3b3431;
+    --acento: #e08aa3;
+    --acento-claro: #3a2a2f;
+    --radar: #8cc5cb;
+    --radar-claro: #23383a;
+    --aviso: #e7c76f;
+    --aviso-claro: #3a3322;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+a { color: var(--acento); }
+
+.oculto {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.cabecera, .contenido, .pie {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.cabecera { padding-top: 1.25rem; display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+.logo { font-weight: 700; font-size: 1.25rem; text-decoration: none; letter-spacing: -.01em; }
+.lema { margin: 0; color: var(--suave); font-size: .9rem; }
+
+h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; margin: 2rem 0 .25rem; }
+h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
+.ayuda, .nota, .estado { color: var(--suave); margin: .25rem 0; }
+.nota { font-size: .9rem; }
+
+/* ---------------------------------------------------------- buscador */
+.combo { position: relative; margin-top: .75rem; }
+
+#busqueda {
+  width: 100%;
+  font: inherit;
+  font-size: 1.1rem;
+  padding: .9rem 1rem;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--texto);
+}
+#busqueda:focus { outline: none; border-color: var(--acento); }
+#busqueda:disabled { opacity: .7; }
+
+.sugerencias {
+  position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px);
+  margin: 0; padding: .25rem; list-style: none;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .12);
+  max-height: 60vh; overflow-y: auto;
+}
+.sugerencias li {
+  padding: .6rem .75rem; border-radius: 8px; cursor: pointer;
+  display: flex; flex-direction: column;
+}
+.sugerencias li[aria-selected="true"], .sugerencias li:hover { background: var(--acento-claro); }
+.sugerencias .s-nombre { font-weight: 600; }
+.sugerencias .s-marca { color: var(--suave); font-size: .9rem; }
+.sugerencias .s-vacio { color: var(--suave); cursor: default; }
+
+.alternativa { margin-top: 1rem; color: var(--suave); }
+.proximamente { color: var(--suave); text-decoration: underline dotted; cursor: help; }
+
+/* --------------------------------------------------------- resultados */
+.referencia {
+  margin-top: 2rem; padding: 1rem;
+  background: var(--acento-claro); border-radius: var(--radio);
+}
+.referencia .r-etiqueta { font-size: .85rem; color: var(--suave); margin: 0; }
+.referencia .r-nombre { font-size: 1.3rem; }
+
+.lista { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .75rem; }
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: .9rem 1rem;
+}
+.r-nombre { font-weight: 700; margin: 0; }
+.r-marca { color: var(--suave); margin: 0 0 .4rem; }
+.porque { margin: .4rem 0 0; padding: 0; list-style: none; font-size: .92rem; }
+.porque li + li { margin-top: .15rem; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+.chip {
+  font-size: .78rem; padding: .15rem .55rem; border-radius: 999px;
+  background: var(--fondo); border: 1px solid var(--borde); color: var(--suave);
+}
+.chip-popular { background: var(--acento-claro); color: var(--acento); border-color: transparent; }
+.chip-radar { background: var(--radar-claro); color: var(--radar); border-color: transparent; }
+.chip-aviso { background: var(--aviso-claro); color: var(--aviso); border-color: transparent; }
+
+.ver-parecidos {
+  margin-top: .6rem; font: inherit; font-size: .9rem;
+  background: none; border: none; padding: .3rem 0; color: var(--acento);
+  cursor: pointer; text-decoration: underline;
+}
+
+.otras { margin: 1.5rem 0 2rem; }
+.otras summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+.compacta .tarjeta { padding: .6rem .9rem; }
+
+/* --------------------------------------------------------------- pie */
+.pie {
+  margin-top: 3rem; padding-top: 1rem; padding-bottom: 2rem;
+  border-top: 1px solid var(--borde);
+  color: var(--suave); font-size: .82rem;
+}
+
+@media (max-width: 30rem) {
+  .tarjeta { padding: .8rem .85rem; }
+  h1 { margin-top: 1.5rem; }
+}

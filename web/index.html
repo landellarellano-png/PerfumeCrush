@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PerfumeCrush · Parecidos a un perfume que te encanta</title>
+  <meta name="description" content="Encuentra perfumes parecidos a uno que te encanta, según sus notas y acordes. Proyecto personal no comercial.">
+  <link rel="stylesheet" href="src/estilos.css">
+  <script type="module" src="src/ui.js"></script>
+</head>
+<body>
+  <header class="cabecera">
+    <a class="logo" href="./">PerfumeCrush</a>
+    <p class="lema">Parecidos según notas y acordes</p>
+  </header>
+
+  <main class="contenido">
+    <section class="buscador" aria-labelledby="pregunta">
+      <h1 id="pregunta">¿Hay algún perfume que te encante?</h1>
+      <p class="ayuda">Escribe su nombre o su marca y elige uno de la lista.</p>
+
+      <div class="combo">
+        <label class="oculto" for="busqueda">Buscar perfume</label>
+        <input id="busqueda" type="search" autocomplete="off" spellcheck="false"
+               placeholder="Cargando catálogo…" disabled
+               role="combobox" aria-autocomplete="list" aria-expanded="false"
+               aria-controls="sugerencias">
+        <ul id="sugerencias" class="sugerencias" role="listbox" hidden></ul>
+      </div>
+      <p id="estado-carga" class="estado" role="status"></p>
+
+      <p class="alternativa">
+        ¿No conoces ninguno?
+        <span class="proximamente" title="Disponible en la siguiente versión">
+          Responder unas preguntas (próximamente)
+        </span>
+      </p>
+    </section>
+
+    <section id="resultados" class="resultados" aria-live="polite" hidden>
+      <div class="referencia" id="referencia"></div>
+
+      <h2 id="titulo-parecidos">Perfumes parecidos</h2>
+      <p class="nota">
+        Parecidos según las notas y acordes que describe la comunidad de Fragrantica.
+        Huele siempre antes de comprar.
+      </p>
+      <ol id="lista-parecidos" class="lista"></ol>
+
+      <details id="otras-versiones" class="otras" hidden>
+        <summary id="titulo-otras"></summary>
+        <p class="nota">Ediciones de la misma línea (eau de parfum, intensas, flankers…).
+          No cuentan como recomendaciones.</p>
+        <ol id="lista-otras" class="lista compacta"></ol>
+      </details>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p id="atribucion">
+      Datos: «Fragrantica Perfumes: Ratings, Notes, Votes &amp; More»
+      (<a href="https://www.kaggle.com/datasets/ledecanteur/fragrantica-perfumes" rel="noopener">Kaggle, ledecanteur</a>),
+      con datos de <a href="https://www.fragrantica.com" rel="noopener">Fragrantica</a>.
+      Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="noopener">CC BY-NC-SA 4.0</a>;
+      datos filtrados y transformados.
+    </p>
+    <p>Proyecto personal y no comercial, sin afiliación con Fragrantica ni con Kaggle.
+      Código bajo licencia MIT.</p>
+  </footer>
+</body>
+</html>

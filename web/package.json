@@ -4,6 +4,8 @@
   "type": "module",
   "description": "PerfumeCrush: sitio estático (HTML/JS sin build). npm test = golden tests del motor.",
   "scripts": {
-    "test": "node --test \"tests/**/*.test.mjs\""
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "start": "node servidor-local.mjs",
+    "start:lento": "node servidor-local.mjs --mbps 10"
   }
 }

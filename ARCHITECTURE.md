@@ -408,6 +408,14 @@ PerfumeCrush/
 - `build_artifacts.py` produce hashes idénticos en dos ejecuciones.
 - Motor en `web/src/motor.js`, API en `web/src/API.md`. Regla de "parecidos a uno" medida en Exp 7b.
 
+**Estado (2026-12-01): Fase 2 completada en local; NO desplegada** (pendiente de tu OK).
+- Página "parecidos a uno" en `web/index.html` (autocompletar, top 10 con "porqué", otras
+  versiones, atribución en el pie); textos en `web/src/formato.js` con tests (sin "%").
+- Carga medida con `npm run start:lento` (10 Mbps simulados, emulando la cascada del navegador
+  en Node): motor listo en ~1.26–1.28 s, por debajo del criterio de 2 s. La latencia de red
+  no está modelada.
+- Falta: verificación visual en navegador (escritorio y móvil) y despliegue.
+
 | Fase | Qué | Terminado cuando |
 |---|---|---|
 | 0 | Este documento | Confirmas las 4 decisiones de §10 |

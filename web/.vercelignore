@@ -1,0 +1,6 @@
+# Solo se publica lo que necesita el navegador: index.html, src/*.js|css, public/data/
+tests/
+package.json
+servidor-local.mjs
+src/API.md
+node_modules/
