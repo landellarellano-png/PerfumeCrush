@@ -624,3 +624,6 @@ Bootstrap pareado (unidad = perfume t):
 - Esto también responde a la duda de sesgo: el modelo **no** es mucho peor encontrando
   parecidos poco votados; la evaluación global los infravalora porque la verdad de campo
   está concentrada en perfumes populares.
+- *Cambio posterior (sin efecto en métricas):* la sección se renombró a **"Fuera del radar"** y
+  se añadió la etiqueta "Marca conocida, pocas reseñas" (marca en el top 100 por votos
+  totales). Ver `docs/diseno_cuestionario.md` §7.

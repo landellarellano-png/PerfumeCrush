@@ -153,3 +153,21 @@ cualitativa.
 5. Incluir o no el término de calidad `q(p)`.
 6. Máximo por marca además del máximo por colección.
 7. Subdividir desarrollo en ajuste/validación (vs. otra opción).
+
+---
+
+## 7. Presentación de resultados (añadido tras Exp 6)
+
+Estado: **implementado** (`recomendar_por_secciones()` y `etiqueta()` en `cuestionario.py`;
+demo en `scripts/demo_cuestionario.py`).
+
+- Dos secciones de 5 a partir del mismo ranking, con máximo 2 por colección en el conjunto:
+  - **Populares:** tercio más votado del catálogo (`people` ≥ 1,167).
+  - **Fuera del radar:** tercio menos votado (`people` < 562). No se llama "nicho": incluye
+    marcas masivas con pocos votos en Fragrantica (Zara, Avon, Bath & Body Works).
+- Etiqueta **"Marca conocida, pocas reseñas"** en los perfumes de *Fuera del radar* cuya marca
+  está entre las **100 marcas con más votos totales** del catálogo (≈ 11 % de las marcas,
+  75 % de los votos). Afecta a ~39 % de los perfumes poco votados. El umbral es la constante
+  `N_MARCAS_CONOCIDAS`.
+- Coste medido en Exp 6 (ajuste): −0.0046 de recall frente al top 10 global; dentro de su
+  tercio, *Fuera del radar* encuentra casi tantos parecidos como *Populares* (0.089 vs 0.103).

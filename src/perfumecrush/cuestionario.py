@@ -42,8 +42,14 @@ OBJETIVO_INTENSIDAD = {"suave": 0.2, "moderada": 0.5, "intensa": 0.8}
 UMBRAL_RECHAZO_DURO = 0.5   # strength >= 50 -> se excluye
 MAX_POR_COLECCION = 2
 
-# Secciones de resultados por tercil de popularidad (`people`) del catálogo
-SECCIONES = {"populares": 2, "menos conocidos": 0}
+# Secciones de resultados por tercil de popularidad (`people`) del catálogo.
+# "Fuera del radar" = tercio menos votado (no es "nicho": incluye marcas masivas).
+SECCIONES = {"populares": 2, "fuera del radar": 0}
+
+# Marca conocida = entre las N marcas con más votos totales en el catálogo
+# (top 100 ≈ 11 % de las marcas y 75 % de todos los votos)
+N_MARCAS_CONOCIDAS = 100
+ETIQUETA_MARCA_CONOCIDA = "Marca conocida, pocas reseñas"
 
 PESOS_INICIALES = {"w_fam": 1.0, "w_anc": 1.0,
                    "lambda_ctx": 0.3, "lambda_rej": 0.5, "lambda_q": 0.05}
@@ -97,6 +103,11 @@ class RecomendadorCuestionario:
         cortes = np.quantile(gente, [1 / 3, 2 / 3])
         self.cortes_popularidad = cortes
         self.nivel_popularidad = np.searchsorted(cortes, gente, side="right")
+
+        # Marca conocida: top N marcas por suma de `people` en el catálogo
+        votos_marca = df.groupby("brand")["people"].sum().sort_values(ascending=False)
+        conocidas = set(votos_marca.index[:N_MARCAS_CONOCIDAS])
+        self.marca_conocida = df["brand"].isin(conocidas).to_numpy()
 
     # ---------------------------------------------------------------- partes
     def vector_usuario(self, resp, pesos):
@@ -210,6 +221,12 @@ class RecomendadorCuestionario:
                         out[nombre].append(int(f))
                         llenas += len(out[nombre]) == k_por_seccion
         return out
+
+    def etiqueta(self, fila):
+        """Etiqueta para mostrar junto al perfume (None si no aplica)."""
+        if self.nivel_popularidad[fila] == 0 and self.marca_conocida[fila]:
+            return ETIQUETA_MARCA_CONOCIDA
+        return None
 
     def recomendar_popular(self, resp, k=10):
         """Línea base: los más votados (people), filtrando solo por género y anclas."""

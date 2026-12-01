@@ -81,7 +81,7 @@ res.to_csv(RAIZ / "data" / "resultados" / "exp06_secciones_ajuste.csv", index=Fa
 # %%
 pd.set_option("display.width", 250)
 orden = ["top 10 global", "secciones juntas (10)", "top 5 global",
-         "sección: populares", "sección: menos conocidos"]
+         "sección: populares", "sección: fuera del radar"]
 print("\nMedia de las 4 condiciones (ajuste):")
 print(res.groupby("lista").mean(numeric_only=True).drop(columns=["ruido", "t"])
       .loc[orden].round(4).to_string())
@@ -97,5 +97,5 @@ def por_t(lista):
 
 print("\nBootstrap pareado: secciones juntas (10) - top 10 global:")
 print(bootstrap_pareado(por_t("top 10 global"), por_t("secciones juntas (10)")).round(4).to_string())
-print("\nBootstrap pareado: sección populares - sección menos conocidos (ambas k=5):")
-print(bootstrap_pareado(por_t("sección: menos conocidos"), por_t("sección: populares")).round(4).to_string())
+print("\nBootstrap pareado: sección populares - sección fuera del radar (ambas k=5):")
+print(bootstrap_pareado(por_t("sección: fuera del radar"), por_t("sección: populares")).round(4).to_string())
