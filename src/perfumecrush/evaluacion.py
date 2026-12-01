@@ -153,3 +153,21 @@ def matriz_notas(df):
         for s, w in p.items():
             M[i, col[s]] = w
     return M, notas
+
+
+# ------------------------------------------------- representación final
+def representacion_final(df, min_df_acordes=5, beta=1.0):
+    """Modelo validado en Exp 3: [acordes IDF (df >= 5), beta * notas IDF], normalizado.
+
+    Devuelve (AB, X1b, acordes1b): AB para similitud; X1b = strength/100 de los
+    acordes conservados (para reglas de rechazo); acordes1b = nombres de columnas.
+    """
+    X, acordes = matriz_acordes(df)
+    conservar = (X > 0).sum(axis=0) >= min_df_acordes
+    X1b = X[:, conservar]
+    acordes1b = [a for a, c in zip(acordes, conservar) if c]
+    A = normalizar_filas(X1b * idf_suavizado(X1b))
+    M, _ = matriz_notas(df)
+    B = normalizar_filas(M * idf_suavizado(M))
+    AB = normalizar_filas(np.hstack([A, beta * B]).astype(np.float32))
+    return AB, X1b, acordes1b

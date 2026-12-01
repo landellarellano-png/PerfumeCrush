@@ -1,0 +1,166 @@
+"""Recomendador del cuestionario (diseño en docs/diseno_cuestionario.md).
+
+score(p) = sim(p) + λ_ctx · ctx(p) − λ_rej · rej(p) + λ_q · q(p)
+con filtros duros (género, acorde rechazado con strength >= 50, anclas) y
+máximo 2 perfumes por colección en el top final.
+
+Formato de las respuestas (dict):
+    genero:            "femenino" | "masculino" | "indiferente"
+    familias_gustan:   lista de nombres de FAMILIAS (1–3)
+    familias_rechazo:  lista de nombres de FAMILIAS (0–3)
+    temporadas:        lista de claves de `seasons`: winter, spring, summer, autumn
+    momento:           "day" | "night" | None (ambos)
+    intensidad:        "suave" | "moderada" | "intensa" | None
+    anclas:            lista de filas del catálogo (0–3)
+"""
+
+import numpy as np
+import pandas as pd
+
+from perfumecrush.evaluacion import normalizar_filas
+
+# 13 familias -> acordes (todos con df >= 5). Confirmado por el usuario.
+FAMILIAS = {
+    "cítrica": ["citrus"],
+    "fresca / acuática": ["fresh", "aquatic", "marine", "ozonic", "salty", "mineral"],
+    "verde / herbal": ["green", "herbal", "mossy", "conifer", "terpenic", "camphor"],
+    "aromática": ["aromatic", "lavender", "fresh spicy", "anis"],
+    "floral": ["floral", "rose", "violet", "iris", "yellow floral"],
+    "floral blanca": ["white floral", "tuberose"],
+    "frutal": ["fruity", "tropical", "cherry", "coconut"],
+    "dulce / gourmand": ["sweet", "vanilla", "caramel", "honey", "cacao", "chocolate",
+                         "coffee", "almond", "nutty", "lactonic", "gourmand"],
+    "especiada": ["warm spicy", "soft spicy", "cinnamon"],
+    "ámbar / oriental": ["amber", "balsamic", "beeswax"],
+    "amaderada": ["woody", "oud", "patchouli", "earthy"],
+    "cuero / ahumada": ["leather", "smoky", "tobacco", "animalic"],
+    "almizclada / polvosa": ["musky", "powdery", "aldehydic", "soapy"],
+}
+
+TEMPORADAS = ["winter", "spring", "summer", "autumn"]
+OBJETIVO_INTENSIDAD = {"suave": 0.2, "moderada": 0.5, "intensa": 0.8}
+UMBRAL_RECHAZO_DURO = 0.5   # strength >= 50 -> se excluye
+MAX_POR_COLECCION = 2
+
+PESOS_INICIALES = {"w_fam": 1.0, "w_anc": 1.0,
+                   "lambda_ctx": 0.3, "lambda_rej": 0.5, "lambda_q": 0.05}
+
+
+class RecomendadorCuestionario:
+    def __init__(self, df, AB, X1b, acordes1b):
+        self.df = df
+        self.AB = AB
+        self.X = X1b  # strength/100 por acorde (para rechazo)
+        col = {a: j for j, a in enumerate(acordes1b)}
+        self.cols_familia = {F: [col[a] for a in accs] for F, accs in FAMILIAS.items()}
+        acorde_a_familia = {a: F for F, accs in FAMILIAS.items() for a in accs}
+        self.acorde_a_familia = acorde_a_familia
+        self.acordes = acordes1b
+
+        # Prototipo de familia: media de AB de los perfumes cuyo acorde dominante
+        # pertenece a la familia (no usa votos de reminds_me_of)
+        dominante = np.array([acorde_a_familia.get(acordes1b[j])
+                              for j in X1b.argmax(axis=1)], dtype=object)
+        self.familia_dominante = dominante
+        self.n_por_familia = {F: int((dominante == F).sum()) for F in FAMILIAS}
+        self.prototipos = {F: normalizar_filas(AB[dominante == F].mean(axis=0, keepdims=True))[0]
+                           for F in FAMILIAS}
+
+        # Contexto: fracción de votos por temporada y momento; sillage en [0, 1]
+        est = pd.DataFrame(list(df["seasons"]))[TEMPORADAS].to_numpy(dtype=float)
+        self.frac_temporada = est / np.maximum(est.sum(axis=1, keepdims=True), 1)
+        dia = pd.DataFrame(list(df["daypart"]))[["day", "night"]].to_numpy(dtype=float)
+        self.frac_momento = dia / np.maximum(dia.sum(axis=1, keepdims=True), 1)
+        sill = df["sillage"].apply(lambda d: d["average"]).to_numpy(dtype=float)
+        self.sillage_norm = (sill - 1) / 3
+
+        self.genero = df["gender"].to_numpy()
+        # Colección nula = su propia colección
+        self.coleccion = np.where(df["collection"].isna(),
+                                  "__" + df["id"].astype(str), df["collection"].astype(str))
+
+        # Calidad: rating bayesiano reescalado a [0, 1]
+        rating = df["rating"].apply(lambda d: d["average"]).to_numpy(dtype=float)
+        gente = df["people"].to_numpy(dtype=float)
+        C, m = np.nanmean(rating), np.median(gente)
+        bayes = (gente * rating + m * C) / (gente + m)
+        self.calidad = (bayes - bayes.min()) / (bayes.max() - bayes.min())
+
+    # ---------------------------------------------------------------- partes
+    def vector_usuario(self, resp, pesos):
+        partes = []
+        if resp.get("familias_gustan"):
+            partes.append(pesos["w_fam"] * np.mean(
+                [self.prototipos[F] for F in resp["familias_gustan"]], axis=0))
+        if resp.get("anclas"):
+            partes.append(pesos["w_anc"] * self.AB[resp["anclas"]].mean(axis=0))
+        u = np.sum(partes, axis=0)
+        return u / np.linalg.norm(u)
+
+    def rechazo(self, resp):
+        """Máximo strength/100 entre los acordes de las familias rechazadas."""
+        cols = [c for F in resp.get("familias_rechazo") or [] for c in self.cols_familia[F]]
+        if not cols:
+            return np.zeros(len(self.df))
+        return self.X[:, cols].max(axis=1)
+
+    def contexto(self, resp):
+        """Media de los componentes de contexto que el usuario respondió."""
+        comp = []
+        if resp.get("temporadas"):
+            idx = [TEMPORADAS.index(t) for t in resp["temporadas"]]
+            comp.append(self.frac_temporada[:, idx].sum(axis=1))
+        if resp.get("momento"):
+            comp.append(self.frac_momento[:, ["day", "night"].index(resp["momento"])])
+        if resp.get("intensidad"):
+            objetivo = OBJETIVO_INTENSIDAD[resp["intensidad"]]
+            comp.append(1 - np.abs(self.sillage_norm - objetivo))
+        return np.mean(comp, axis=0) if comp else np.zeros(len(self.df))
+
+    def permitidos(self, resp, rej):
+        """Filtros duros: género, rechazo fuerte y anclas."""
+        ok = np.ones(len(self.df), dtype=bool)
+        if resp["genero"] == "femenino":
+            ok &= self.genero != "male"
+        elif resp["genero"] == "masculino":
+            ok &= self.genero != "female"
+        ok &= rej < UMBRAL_RECHAZO_DURO
+        for a in resp.get("anclas") or []:
+            ok[a] = False
+        return ok
+
+    def top_con_tope_coleccion(self, score, k):
+        """Top k por score, con máximo MAX_POR_COLECCION por colección."""
+        orden = np.argsort(-score)
+        conteo, top = {}, []
+        for f in orden:
+            if not np.isfinite(score[f]):
+                break
+            c = self.coleccion[f]
+            if conteo.get(c, 0) < MAX_POR_COLECCION:
+                conteo[c] = conteo.get(c, 0) + 1
+                top.append(int(f))
+                if len(top) == k:
+                    break
+        return top
+
+    # ------------------------------------------------------------ públicos
+    def puntuar(self, resp, pesos=None):
+        pesos = pesos or PESOS_INICIALES
+        rej = self.rechazo(resp)
+        score = (self.AB @ self.vector_usuario(resp, pesos)
+                 + pesos["lambda_ctx"] * self.contexto(resp)
+                 - pesos["lambda_rej"] * rej
+                 + pesos["lambda_q"] * self.calidad)
+        score[~self.permitidos(resp, rej)] = -np.inf
+        return score
+
+    def recomendar(self, resp, k=10, pesos=None):
+        return self.top_con_tope_coleccion(self.puntuar(resp, pesos), k)
+
+    def recomendar_popular(self, resp, k=10):
+        """Línea base: los más votados (people), filtrando solo por género y anclas."""
+        score = self.df["people"].to_numpy(dtype=float).copy()
+        sin_rechazo = np.zeros(len(self.df))
+        score[~self.permitidos(resp, sin_rechazo)] = -np.inf
+        return self.top_con_tope_coleccion(score, k)

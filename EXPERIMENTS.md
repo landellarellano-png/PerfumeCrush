@@ -373,3 +373,70 @@ Script: `scripts/exp03_prueba.py`. Protocolo:
   la caída de acordes+notas fue mayor de lo previsto (0.502 vs 0.53–0.55).
 - **Este es el número a reportar en el portafolio.** La parte de prueba queda consumida:
   futuras mejoras deberán validarse con una nueva partición o datos nuevos.
+
+---
+
+## Exp 4 — Recomendador del cuestionario, pesos iniciales (solo ajuste) (2026-11-30)
+
+**Qué cambió:** primera implementación del cuestionario según `docs/diseno_cuestionario.md`
+(7 decisiones confirmadas; sin máximo por marca, solo 2 por colección).
+- Código: `src/perfumecrush/cuestionario.py` (recomendador), `src/perfumecrush/simulador.py`
+  (perfiles simulados y métricas), `scripts/exp04_cuestionario.py`.
+- Subdivisión de desarrollo (`scripts/crear_split_cuestionario.py`, semilla 42,
+  `data/split_cuestionario.json`): **ajuste 1,717 / validación 736**. Solo se usó ajuste.
+- Pesos iniciales: w_fam = w_anc = 1, λ_ctx = 0.3, λ_rej = 0.5, λ_q = 0.05.
+- Escenario A = solo cuestionario; B = cuestionario + 1 ancla (un relevante de t).
+  Ruido 0 = respuestas perfectas; ruido 1 = una familia cambiada y temporada al azar (p = 0.3).
+- Los tres sistemas se evalúan sobre los mismos perfiles (bootstrap pareado).
+  Salida completa: `data/resultados/exp04_ajuste.txt`.
+
+Tamaño de los prototipos (perfumes por familia dominante): de 1,735 (dulce/gourmand)
+a 196 (fresca/acuática).
+
+### Resultados (ajuste, 1,717 perfiles por condición; 0 omitidos)
+
+| Esc. | Ruido | Sistema | hit@10 (G) | recall@10 (G) | recall@10 (rel sin t) | % rechazado ≥ 50 | encaje temporada |
+|---|---|---|---|---|---|---|---|
+| A | 0 | popularidad | 0.075 | 0.013 | 0.015 | 25.8 % | 0.53 |
+| A | 0 | solo similitud | 0.147 | 0.031 | 0.021 | 0 % | 0.65 |
+| A | 0 | **completo** | **0.244** | **0.054** | **0.030** | 0 % | **0.72** |
+| A | 1 | popularidad | 0.075 | 0.013 | **0.015** | 26.3 % | 0.44 |
+| A | 1 | solo similitud | 0.039 | 0.007 | 0.005 | 0 % | 0.49 |
+| A | 1 | completo | 0.077 | 0.015 | 0.009 | 0 % | 0.56 |
+| B | 0 | popularidad | 0.062 | 0.012 | 0.015 | 26.0 % | 0.53 |
+| B | 0 | solo similitud | 0.480 | 0.165 | 0.139 | 0 % | 0.68 |
+| B | 0 | **completo** | **0.520** | **0.180** | 0.137 | 0 % | **0.72** |
+| B | 1 | popularidad | 0.063 | 0.013 | 0.016 | 26.7 % | 0.44 |
+| B | 1 | solo similitud | 0.447 | 0.152 | 0.130 | 0 % | 0.55 |
+| B | 1 | completo | 0.495 | 0.168 | 0.130 | 0 % | 0.58 |
+
+Género excluido en el top 10: 0 % en todos los sistemas. Marcas distintas en el top 10:
+~9.2–9.4 (cuestionario) vs 8.5 (popularidad). Mediana de `people` del top 10: ~920–990
+(cuestionario; catálogo 774) vs ~33,000 (popularidad).
+
+### Bootstrap pareado: completo − solo similitud (Δ [IC 95 %])
+
+| Esc. | Ruido | hit@10 (G) | recall@10 (rel sin t) |
+|---|---|---|---|
+| A | 0 | +0.097 [+0.080, +0.113] | +0.009 [+0.006, +0.012] |
+| A | 1 | +0.038 [+0.028, +0.049] | +0.003 [+0.002, +0.005] |
+| B | 0 | +0.040 [+0.025, +0.055] | −0.002 [−0.007, +0.004] |
+| B | 1 | +0.048 [+0.032, +0.063] | −0.000 [−0.006, +0.005] |
+
+Completo − popularidad: gana con claridad en todo salvo **A con ruido 1**:
+hit +0.002 [−0.016, +0.020] (empate) y recall sin t −0.007 [−0.010, −0.003] (pierde).
+
+### Conclusión
+
+- **Las reglas funcionan:** 0 % de acordes rechazados prominentes y 0 % de género excluido
+  (popularidad: ~26 % de top con un acorde rechazado). Más diversidad de marcas y sin sesgo
+  hacia lo popular.
+- **El contexto ayuda sobre todo a encontrar a t, no a sus parecidos.** En B, el modelo
+  completo gana +4–5 pp de hit en G, pero 0 en recall de relevantes sin t. Es la
+  **circularidad** prevista en el diseño: temporada, momento e intensidad del perfil salen
+  del propio t, así que el contexto favorece a t. La métrica honesta es recall (rel sin t).
+- **Solo cuestionario es una tarea difícil:** con respuestas perfectas acierta en el 24 % de
+  los perfiles; con ruido cae al 8 %, empatado con popularidad en hit y peor en recall sin t.
+  Las familias son una descripción gruesa; con 1 ancla el rendimiento se acerca al de Exp 2.
+- **Implicación para el ajuste de pesos:** el criterio del diseño (recall@10 sobre G)
+  premiaría subir λ_ctx por la circularidad. Antes de la rejilla hay que decidir el criterio.
