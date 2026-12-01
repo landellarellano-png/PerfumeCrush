@@ -7,6 +7,13 @@
   <meta name="description" content="Encuentra perfumes parecidos a uno que te encanta, según sus notas y acordes. Proyecto personal no comercial.">
   <link rel="stylesheet" href="src/estilos.css">
   <script type="module" src="src/ui.js"></script>
+  <!-- Sin build: se declaran aquí las dependencias para que el navegador las pida en paralelo
+       en vez de descubrirlas import a import. catalogo.json es la fase 1 de la carga
+       (el buscador); modelo.bin NO se precarga para no quitarle ancho de banda. -->
+  <link rel="modulepreload" href="src/motor.js">
+  <link rel="modulepreload" href="src/formato.js">
+  <link rel="modulepreload" href="src/notas_es.js">
+  <link rel="preload" href="public/data/catalogo.json" as="fetch" crossorigin>
 </head>
 <body>
   <header class="cabecera">
