@@ -443,3 +443,60 @@ hit +0.002 [−0.016, +0.020] (empate) y recall sin t −0.007 [−0.010, −0.0
   Las familias son una descripción gruesa; con 1 ancla el rendimiento se acerca al de Exp 2.
 - **Implicación para el ajuste de pesos:** el criterio del diseño (recall@10 sobre G)
   premiaría subir λ_ctx por la circularidad. Antes de la rejilla hay que decidir el criterio.
+
+---
+
+## Exp 5a — Rejilla de pesos del cuestionario (solo ajuste) (2026-11-30)
+
+**Qué cambió:** búsqueda en rejilla de λ_ctx ∈ {0, 0.15, 0.3, 0.6}, λ_rej ∈ {0.25, 0.5, 1},
+λ_q ∈ {0, 0.05, 0.1} (36 configuraciones) sobre los 1,717 perfiles de ajuste en los 4
+escenarios. Script: `scripts/exp05_rejilla_pesos.py`; resultados por perfil en
+`data/resultados/exp05_rejilla_ajuste.csv`.
+
+**Criterio (confirmado por el usuario):** recall@10 de relevantes **sin t**, promediado en
+A0/A1/B0/B1, con 100 % de cumplimiento (se cumplió en las 36). Regla fijada antes: solo
+se cambia de los pesos iniciales si el bootstrap pareado (unidad = perfume t, media de sus
+4 condiciones) da IC 95 % > 0.
+
+**Predicción previa:** gana λ_ctx bajo (0–0.15); λ_rej casi no importa; λ_q algo mayor ayuda
+un poco; ninguna diferencia significativa → se mantienen los iniciales.
+
+### Resultados (ajuste)
+
+| Configuración | rel A0 | rel A1 | rel B0 | rel B1 | **criterio** | hit@10 (G) |
+|---|---|---|---|---|---|---|
+| **ctx=0.3, rej=0.25, q=0.1** (mejor) | 0.0303 | 0.0092 | 0.1441 | 0.1353 | **0.0797** | 0.3315 |
+| ctx=0.3, rej=0.25, q=0.05 | 0.0303 | 0.0086 | 0.1430 | 0.1344 | 0.0791 | 0.3298 |
+| ctx=0.6, rej=0.25, q=0.1 | 0.0306 | 0.0110 | 0.1418 | 0.1319 | 0.0788 | 0.3438 |
+| ctx=0.3, rej=0.5, q=0.05 (iniciales, puesto 11/36) | 0.0301 | 0.0086 | 0.1373 | 0.1301 | 0.0765 | 0.3342 |
+
+Efecto medio de cada λ sobre el criterio (promediando el resto de la rejilla):
+
+| λ_ctx | 0 | 0.15 | 0.3 | 0.6 |
+|---|---|---|---|---|
+| criterio | 0.0717 | 0.0743 | **0.0758** | 0.0748 |
+
+| λ_rej | 0.25 | 0.5 | 1.0 |
+|---|---|---|---|
+| criterio | **0.0776** | 0.0745 | 0.0704 |
+
+| λ_q | 0 | 0.05 | 0.1 |
+|---|---|---|---|
+| criterio | 0.0734 | 0.0743 | **0.0749** |
+
+Bootstrap pareado mejor − iniciales: criterio **+0.0032 [+0.0019, +0.0045]** (significativo);
+hit@10 (G) −0.0026 [−0.0061, +0.0007] (sin diferencia).
+
+### Conclusión
+
+- **Pesos elegidos: λ_ctx = 0.3, λ_rej = 0.25, λ_q = 0.1** (+4 % relativo en el criterio).
+- **λ_rej es el peso que más importa, y mejor bajo:** la penalización suave castiga también a
+  parecidos legítimos que tienen un toque leve (< 50) de una familia rechazada. El filtro duro
+  ya garantiza el cumplimiento. La predicción "λ_rej casi no importa" fue incorrecta.
+- **λ_ctx = 0.3 sí ayuda a encontrar parecidos** (no solo a t), aunque poco; 0.6 empeora.
+  La predicción de λ_ctx bajo fue incorrecta.
+- λ_q más alto ayuda ligeramente (predicción correcta).
+- **Aviso:** λ_rej = 0.25 y λ_q = 0.1 están en el borde de la rejilla; valores más extremos
+  podrían rendir más (no se probaron: la rejilla se fijó antes).
+- Elegido entre 36 opciones mirando ajuste → 0.0797 es optimista; el número honesto
+  saldrá de validación.
