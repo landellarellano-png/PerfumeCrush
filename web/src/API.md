@@ -120,6 +120,16 @@ motor.cuestionario({
 
 ---
 
+## `motor.notasCaracteristicas(id, n = 3)` → `string[]`
+
+Las `n` notas con más peso en el vector del perfume (weight/100 × IDF, normalizado): muy
+presentes y poco comunes. Nombres originales en inglés, como en `coincidencias`. Desempate por
+índice de nota. Solo es de interfaz: no forma parte de los golden ni del contrato con Python.
+La interfaz la usa en el "porqué" del cuestionario cuando no hay notas compartidas con un
+ancla, para que cada tarjeta diga algo propio.
+
+---
+
 ## `Resultado`
 
 ```js

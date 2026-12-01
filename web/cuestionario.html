@@ -55,11 +55,17 @@
         <div id="opciones-gustan" class="opciones familias"></div>
       </fieldset>
 
-      <fieldset class="pregunta" aria-describedby="limite-rechazo">
-        <legend>¿Alguna que prefieras evitar? <span class="opcional">(opcional, hasta 3)</span></legend>
-        <p id="limite-rechazo" class="nota" aria-live="polite"></p>
-        <div id="opciones-rechazo" class="opciones familias"></div>
-      </fieldset>
+      <!-- Plegada: repite las 13 familias y es la menos usada; así el formulario es más corto en móvil -->
+      <details id="plegable-rechazo" class="pregunta plegable">
+        <summary>¿Alguna familia que prefieras evitar? <span class="opcional">(opcional)</span>
+          <span id="resumen-rechazo" class="resumen-plegable"></span></summary>
+        <fieldset class="sin-marco" aria-describedby="limite-rechazo">
+          <legend class="oculto">Familias que prefieres evitar (hasta 3)</legend>
+          <p class="nota">Hasta 3. Se evitan los perfumes donde destacan.</p>
+          <p id="limite-rechazo" class="nota" aria-live="polite"></p>
+          <div id="opciones-rechazo" class="opciones familias"></div>
+        </fieldset>
+      </details>
 
       <fieldset class="pregunta">
         <legend>¿En qué temporada lo usarías? <span class="opcional">(opcional)</span></legend>

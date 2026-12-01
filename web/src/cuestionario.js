@@ -8,7 +8,7 @@ import { lineaMarca } from "./formato.js";
 import { crearBuscador, el, tarjeta } from "./componentes.js";
 import {
   AVISO_SIN_ANCLA, FAMILIAS, GENEROS, INTENSIDADES, MAX_ANCLAS, MAX_FAMILIAS, MOMENTOS,
-  SECCIONES, TEMPORADAS, armarRespuestas, frasesPorqueCuestionario, validar,
+  NOTAS_PROPIAS_PEDIDAS, SECCIONES, TEMPORADAS, armarRespuestas, frasesPorqueCuestionario, validar,
 } from "./preguntas.js";
 
 const $ = (id) => document.getElementById(id);
@@ -68,6 +68,9 @@ function aplicarLimites() {
     }
     $(aviso).textContent = lleno ? `Ya elegiste ${MAX_FAMILIAS}; desmarca una para cambiarla.` : "";
   }
+  // Con la pregunta plegada, el resumen dice que hay familias marcadas
+  $("resumen-rechazo").textContent = rechazo.length
+    ? `· ${rechazo.length === 1 ? "1 elegida" : `${rechazo.length} elegidas`}` : "";
 }
 
 // ----------------------------------------------------------- anclas
@@ -193,7 +196,7 @@ function pintarResultados(res, anclasUsadas) {
       ol.append(...lista.map((r) => tarjeta(r, {
         catalogo,
         conSeccion: false,  // ya están agrupados por sección
-        frases: frasesPorqueCuestionario(r.coincidencias, anclasUsadas),
+        frases: frasesPorqueCuestionario(r.coincidencias, anclasUsadas, motor.notasCaracteristicas(r.id, NOTAS_PROPIAS_PEDIDAS)),
         accion: { texto: "Ver parecidos a este", aria: `Ver parecidos a este: ${r.nombre} de ${r.marca}`, href: `./?id=${r.id}` },
       })));
       sec.append(ol);

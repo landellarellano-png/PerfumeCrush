@@ -220,6 +220,18 @@ export class Motor {
     };
   }
 
+  /**
+   * Las `n` notas que más pesan en el vector del perfume (weight/100 × IDF, normalizado):
+   * las más presentes y a la vez menos comunes. Nombres originales (inglés), como en
+   * `coincidencias`. Sirve para un "porqué" que distinga resultados sin ancla.
+   */
+  notasCaracteristicas(id, n = 3) {
+    const xs = [];
+    this.recorrerFila(this.fila(id), (dim, j) => { if (dim >= this.na) xs.push([dim, this.a.ab_data[j]]); });
+    xs.sort((x, y) => (y[1] - x[1]) || (x[0] - y[0]));
+    return xs.slice(0, n).map(([dim]) => this.m.notas[dim - this.na]);
+  }
+
   // ================================================================ interno
   fila(id) { return this.catalogo.fila(id); }
 

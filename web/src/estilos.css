@@ -156,7 +156,22 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
 }
 .pregunta legend { font-weight: 700; font-size: 1.05rem; padding: 0 .35rem; }
 .opcional { font-weight: 400; color: var(--suave); font-size: .9rem; }
-.pregunta > .nota:empty { display: none; }
+.pregunta .nota:empty { display: none; }
+
+/* Pregunta plegable (familias a evitar) */
+.plegable > summary {
+  cursor: pointer; font-weight: 700; font-size: 1.05rem;
+  min-height: 44px; display: block; position: relative;
+  padding: .55rem 0 .55rem 1.4rem;
+}
+.plegable > summary { list-style: none; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary::before { content: "▸"; content: "▸" / ""; color: var(--acento); position: absolute; left: .1rem; }
+.plegable[open] > summary::before { content: "▾"; content: "▾" / ""; }
+.plegable > summary:focus-visible { outline: 3px solid var(--acento); outline-offset: 4px; border-radius: 4px; }
+.plegable[open] > summary { margin-bottom: .25rem; }
+.resumen-plegable { font-weight: 400; font-size: .9rem; color: var(--acento); }
+.sin-marco { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 .opciones { display: grid; gap: .4rem; margin-top: .5rem; }
 .opciones.familias { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }

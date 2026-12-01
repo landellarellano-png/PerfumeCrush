@@ -7,6 +7,11 @@ import { notaEs } from "./notas_es.js";
 
 export const MAX_ANCLAS = 3;
 export const MAX_FAMILIAS = 3;
+/** Acordes en el "porqué" del cuestionario: los 3 que más aportan; acorta la tarjeta. */
+const MAX_ACORDES_PORQUE = 3;
+/** Notas propias en el "porqué" sin ancla; se piden más al motor por si alguna repite un acorde. */
+const MAX_NOTAS_PROPIAS = 3;
+export const NOTAS_PROPIAS_PEDIDAS = 6;
 
 /**
  * Las 13 familias en el orden del motor (`motor.familias`; un test lo comprueba) con
@@ -95,16 +100,27 @@ export function validar(f) {
  * familias y de perfumes, y "4 de 15" se leería como una puntuación.
  * Ej.: ["Tiene acordes que buscas: vainilla, ámbar y dulce",
  *       "Comparte notas con Sauvage: bergamota y pimienta"]
+ *
+ * Sin notas compartidas (siempre que no hay ancla) los acordes se repiten de una tarjeta a
+ * otra, porque todas encajan con las mismas familias. Entonces se añaden hasta 3 de sus
+ * `propias` notas características (`motor.notasCaracteristicas`), que sí distinguen cada
+ * resultado, quitando las que ya nombran los acordes.
  */
-export function frasesPorqueCuestionario(coincidencias, anclas = []) {
+export function frasesPorqueCuestionario(coincidencias, anclas = [], propias = []) {
   if (!coincidencias) return [];
   const frases = [];
   const { acordes, notas } = coincidencias;
+  const acordesVisibles = acordes.compartidos.slice(0, MAX_ACORDES_PORQUE);
   if (acordes.n_compartidos > 0)
-    frases.push(`Tiene acordes que buscas: ${listaCorta(acordes.compartidos)}`);
+    frases.push(`Tiene acordes que buscas: ${listaCorta(acordesVisibles)}`);
   if (notas.n_compartidos > 0) {
     const con = anclas.length === 1 ? anclas[0].nombre : "tus perfumes";
     frases.push(`Comparte notas con ${con}: ${listaCorta(notas.compartidos.map(notaEs))}`);
+  } else {
+    // Sin repetir lo que ya dicen los acordes ("ámbar" acorde y "ámbar" nota)
+    const yaDicho = new Set(acordesVisibles.map((a) => a.toLowerCase()));
+    const nuevas = propias.map(notaEs).filter((n) => !yaDicho.has(n.toLowerCase())).slice(0, MAX_NOTAS_PROPIAS);
+    if (nuevas.length) frases.push(`Destacan sus notas de ${listaCorta(nuevas)}`);
   }
   return frases;
 }
