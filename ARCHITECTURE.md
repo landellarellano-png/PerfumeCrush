@@ -370,6 +370,12 @@ PerfumeCrush/
 
 ## 9. Recomendación y riesgos
 
+> **Despliegue (auditoría v1, H01/H02):**
+> - Root Directory = `web` se fija en el panel de Vercel.
+> - `web/vercel.json` fija `outputDirectory: "."`. Con el preset "Other" y una carpeta `public/`,
+>   Vercel publicaría solo `public/`.
+
+
 **Recomendación: A para v1; D para el feedback en v2.**
 
 | Riesgo | Probabilidad | Mitigación |

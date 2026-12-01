@@ -132,6 +132,20 @@ Código reutilizable en `ml/src/perfumecrush/`:
 - `cuestionario.py`: el recomendador;
 - `simulador.py`: los perfiles simulados.
 
+## Publicar (Vercel, plan Hobby)
+
+En el panel del proyecto en Vercel hay que fijar **Root Directory = `web`**. Este ajuste vive en el
+panel, no en `vercel.json`. Sin él se publicaría también `ml/` y no se aplicaría `web/.vercelignore`.
+
+Además:
+- **Framework Preset:** "Other", sin comando de build.
+- **`web/vercel.json`** fija `"outputDirectory": "."`. Sin esa línea, Vercel publicaría solo
+  `web/public/` ([documentación](https://vercel.com/docs/builds/configure-a-build)) y faltarían
+  `index.html` y `src/`.
+- **`web/.vercelignore`** deja fuera `tests/`, `package.json`, `servidor-local.mjs` y `src/API.md`.
+
+Para probar en local: `cd web && npm test && npm start` (http://127.0.0.1:8080/).
+
 ## Datos y licencia
 
 Este proyecto usa el dataset **"Fragrantica Perfumes: Ratings, Notes, Votes & More"**,
