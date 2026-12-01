@@ -25,15 +25,15 @@
                placeholder="Cargando catálogo…" disabled
                role="combobox" aria-autocomplete="list" aria-expanded="false"
                aria-controls="sugerencias">
-        <ul id="sugerencias" class="sugerencias" role="listbox" hidden></ul>
+        <ul id="sugerencias" class="sugerencias" role="listbox" aria-label="Sugerencias de perfumes" hidden></ul>
       </div>
       <p id="estado-carga" class="estado" role="status"></p>
+      <p id="caja-reintentar" hidden>
+        <button id="reintentar" class="boton" type="button">Reintentar</button>
+      </p>
 
       <p class="alternativa">
-        ¿No conoces ninguno?
-        <span class="proximamente" title="Disponible en la siguiente versión">
-          Responder unas preguntas (próximamente)
-        </span>
+        ¿No conoces ninguno? Pronto podrás responder unas preguntas para recibir sugerencias.
       </p>
     </section>
 

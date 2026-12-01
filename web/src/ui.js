@@ -26,12 +26,18 @@ function el(tag, clase, texto) {
 // ------------------------------------------------------------- carga
 async function iniciar() {
   const t0 = performance.now();
+  $("caja-reintentar").hidden = true;
+  entrada.placeholder = "Cargando catálogo…";
   estado.textContent = "Cargando el catálogo de perfumes…";
   try {
     motor = await cargarMotor("public/data/");
   } catch (e) {
-    estado.textContent = "No se pudo cargar el catálogo. Recarga la página para intentarlo de nuevo.";
     console.error(e);
+    // Decir qué falló y cómo resolverlo (sin conexión, servidor o archivo dañado)
+    const que = e.archivo ? `No se pudo descargar ${e.archivo} (${e.motivo}).` : "No se pudo cargar el catálogo.";
+    estado.textContent = `${que} Comprueba tu conexión y pulsa «Reintentar».`;
+    entrada.placeholder = "Catálogo no disponible";
+    $("caja-reintentar").hidden = false;
     return;
   }
   const ms = Math.round(performance.now() - t0);
@@ -52,11 +58,16 @@ function actualizarSugerencias() {
   opciones = texto.length >= MIN_LETRAS ? motor.buscar(texto, MAX_SUGERENCIAS) : [];
   activa = -1;
   sugerencias.replaceChildren();
-  if (texto.length < MIN_LETRAS) return cerrarSugerencias();
-
-  if (!opciones.length) {
-    sugerencias.append(el("li", "s-vacio", "No encontramos ese perfume en el catálogo."));
+  if (texto.length < MIN_LETRAS) {
+    estado.textContent = "";
+    return cerrarSugerencias();
   }
+  // Se anuncia en la zona de estado (role=status); la lista solo contiene opciones reales
+  if (!opciones.length) {
+    estado.textContent = "No encontramos ese perfume en el catálogo.";
+    return cerrarSugerencias();
+  }
+  estado.textContent = opciones.length === 1 ? "1 sugerencia" : `${opciones.length} sugerencias`;
   opciones.forEach((f, i) => {
     const li = el("li");
     li.id = `sug-${i}`;
@@ -126,6 +137,7 @@ function tarjeta(r, { conBoton = true } = {}) {
   if (conBoton) {
     const b = el("button", "ver-parecidos", "Ver parecidos a este");
     b.type = "button";
+    b.setAttribute("aria-label", `Ver parecidos a este: ${r.nombre} de ${r.marca}`);
     b.addEventListener("click", () => {
       entrada.value = `${r.nombre} — ${r.marca}`;
       mostrarParecidos(r.id);
@@ -162,9 +174,13 @@ function mostrarParecidos(id, { actualizarUrl = true } = {}) {
   $("lista-otras").replaceChildren(...otras.map((r) => tarjeta(r)));
 
   $("resultados").hidden = false;
+  estado.textContent = "";  // borrar avisos anteriores ("No encontramos…")
   document.title = `Parecidos a ${ref.nombre} · PerfumeCrush`;
   if (actualizarUrl) history.pushState({ id }, "", `?id=${id}`);
-  $("referencia").scrollIntoView({ behavior: "smooth", block: "start" });
+  // El foco va a la referencia (el botón pulsado ya no existe tras redibujar)
+  cajaRef.tabIndex = -1;
+  cajaRef.focus({ preventScroll: true });
+  cajaRef.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 window.addEventListener("popstate", () => {
@@ -174,3 +190,5 @@ window.addEventListener("popstate", () => {
 });
 
 iniciar();
+
+$("reintentar").addEventListener("click", iniciar);

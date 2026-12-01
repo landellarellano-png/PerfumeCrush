@@ -10,13 +10,47 @@ export function normalizar(texto) {
   return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
-/** Descarga los artefactos y crea el motor (navegador). `base` acaba en "/". */
+/** Error de descarga o de formato de un artefacto: dice qué archivo falló y por qué. */
+export class ErrorCarga extends Error {
+  constructor(archivo, motivo) {
+    super(`No se pudo cargar ${archivo} (${motivo})`);
+    this.name = "ErrorCarga";
+    this.archivo = archivo;
+    this.motivo = motivo;
+  }
+}
+
+async function descargar(base, archivo, como) {
+  let r;
+  try { r = await fetch(base + archivo); }
+  catch { throw new ErrorCarga(archivo, "sin conexión"); }
+  if (!r.ok) throw new ErrorCarga(archivo, `error ${r.status} del servidor`);
+  try { return como === "json" ? await r.json() : await r.arrayBuffer(); }
+  catch { throw new ErrorCarga(archivo, "archivo dañado o incompleto"); }
+}
+
+/** Comprueba que los tres artefactos son coherentes entre sí antes de usarlos. */
+function validarArtefactos(manifest, buffer, catalogo) {
+  if (!manifest?.arrays || !Number.isInteger(manifest.n))
+    throw new ErrorCarga("manifest.json", "formato no válido");
+  const fin = Math.max(...Object.values(manifest.arrays).map(v => v.offset + v.nbytes));
+  if (buffer.byteLength < fin)
+    throw new ErrorCarga("modelo.bin", "archivo incompleto o de otra versión");
+  if (!Array.isArray(catalogo?.id) || catalogo.id.length !== manifest.n)
+    throw new ErrorCarga("catalogo.json", "no coincide con el modelo");
+}
+
+/**
+ * Descarga los artefactos y crea el motor (navegador). `base` acaba en "/".
+ * Si algo falla lanza ErrorCarga (con `archivo` y `motivo`).
+ */
 export async function cargarMotor(base = "./public/data/") {
   const [manifest, buffer, catalogo] = await Promise.all([
-    fetch(base + "manifest.json").then(r => r.json()),
-    fetch(base + "modelo.bin").then(r => r.arrayBuffer()),
-    fetch(base + "catalogo.json").then(r => r.json()),
+    descargar(base, "manifest.json", "json"),
+    descargar(base, "modelo.bin", "binario"),
+    descargar(base, "catalogo.json", "json"),
   ]);
+  validarArtefactos(manifest, buffer, catalogo);
   return new Motor(manifest, buffer, catalogo);
 }
 

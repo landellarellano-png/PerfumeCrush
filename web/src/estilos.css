@@ -97,10 +97,12 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
 .sugerencias li[aria-selected="true"], .sugerencias li:hover { background: var(--acento-claro); }
 .sugerencias .s-nombre { font-weight: 600; }
 .sugerencias .s-marca { color: var(--suave); font-size: .9rem; }
-.sugerencias .s-vacio { color: var(--suave); cursor: default; }
 
 .alternativa { margin-top: 1rem; color: var(--suave); }
-.proximamente { color: var(--suave); text-decoration: underline dotted; cursor: help; }
+.boton {
+  font: inherit; padding: .6rem 1.2rem; min-height: 44px; border-radius: var(--radio);
+  border: 2px solid var(--acento); background: var(--superficie); color: var(--acento); cursor: pointer;
+}
 
 /* --------------------------------------------------------- resultados */
 .referencia {
