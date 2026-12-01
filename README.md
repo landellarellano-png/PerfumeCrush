@@ -3,8 +3,9 @@
 Recomendador de perfumes basado en contenido (proyecto de portafolio).
 Dos funciones:
 
-1. **"Parecidos a uno":** eliges un perfume y devuelve los 10 más parecidos.
-2. **Cuestionario:** respondes género, familias que te gustan y que no, temporada, momento,
+1. **"Parecidos a uno"** (disponible en la web): eliges un perfume y devuelve los 10 más
+   parecidos, más aparte "otras versiones de esta línea".
+2. **Cuestionario** (implementado y evaluado en `ml/`; **aún no está en la web**): respondes género, familias que te gustan y que no, temporada, momento,
    intensidad y (opcional) perfumes que ya te gustan; devuelve dos secciones,
    *Populares* y *Fuera del radar*.
 
@@ -43,6 +44,14 @@ ancla) y como máximo 2 perfumes por colección.
 | Acordes con IDF | 0.429 | 0.139 |
 | **Acordes + notas (modelo final)** | **0.502** | **0.183** |
 
+> **Importante:** estas cifras son del modelo **sin** la regla de colecciones. La web aplica
+> la regla de CLAUDE.md: excluye la colección del perfume consultado, con máximo 2 por
+> colección, y muestra esas versiones aparte. Con la regla, y sin contar como acierto las
+> versiones de la propia línea, la cifra comparable es **~0.48 de hit rate y ~0.18 de
+> recall**, medida en **desarrollo** y no en prueba ([Exp 7b](EXPERIMENTS.md)). Si se cuentan
+> esas versiones como aciertos (verdad original), la regla baja el hit rate en desarrollo
+> de 0.550 a 0.469, porque el 13.6 % de los parecidos son de la propia línea.
+
 - **hit rate@10:** fracción de perfumes con al menos un "me recuerda a" en el top 10.
 - **recall@10:** fracción de esos parecidos que aparecen en el top 10.
 - Frente a solo acordes: **+7–8 pp de hit rate y +4.4 pp de recall** (bootstrap pareado,
@@ -64,6 +73,10 @@ parecidos del objetivo (sin contar al propio objetivo), media de 4 escenarios.
 | Popularidad | 0.013 | 0.063 |
 | Solo similitud | 0.082 | 0.272 |
 | **Cuestionario (pesos ajustados)** | **0.088** | **0.321** |
+
+> Estas cifras (Exp 5b) se midieron **antes** de la regla del Exp 7, que excluye la colección
+> del perfume ancla. Con esa regla activa, la cifra comparable con ancla es ~0.13 de recall
+> de parecidos (Exp 7, ajuste, verdad reducida).
 
 - Respeta sus reglas al 100 %: nunca recomienda un acorde rechazado prominente ni el
   género excluido (popularidad lo hace en el 27 % de sus recomendaciones).
@@ -158,7 +171,13 @@ publicado en Kaggle por **ledecanteur**:
 - **Cambios realizados:** se filtró el catálogo (perfumes con `people >= 500`, o
   `year >= 2020` y `people >= 200`, descartando los que no tienen acordes) y se derivaron
   vectores de acordes y notas y métricas de evaluación.
-- Los datos **no se incluyen** en este repositorio; descárgalos de la fuente original.
+- Los **datos crudos no se incluyen** en este repositorio; descárgalos de la fuente original.
+- **Sí se incluyen datos derivados**, bajo la misma licencia CC BY-NC-SA 4.0:
+  - `web/public/data/`: nombre, marca y año de 11,144 perfumes, vectores de acordes y notas,
+    y nombres de notas;
+  - `web/tests/golden.json`: resultados esperados de los tests.
+  
+  Ver [`web/public/data/LICENCIA-DATOS.md`](web/public/data/LICENCIA-DATOS.md).
 - Este proyecto no enlaza ni redistribuye imágenes de Fragrantica.
 - Proyecto independiente, sin afiliación con Fragrantica ni con Kaggle.
 

@@ -16,3 +16,9 @@ node_modules/
 /ml/data/
 # Excepciones decididas (CLAUDE.md): SÍ se versionan los artefactos derivados de la web
 # (/web/public/data/) y los golden tests (/web/tests/golden.json)
+
+# Notebooks (sus salidas pueden contener datos crudos), secretos e informes locales de auditoría
+*.ipynb
+.env
+.env.*
+/reports/

@@ -12,9 +12,10 @@ Fecha de las mediciones y de la consulta de documentación: 2026-11-30.
 - **Recomendación: opción A (100 % estática, puntuación en JS) para v1**, con el camino D
   abierto para el feedback de v2.
 - **Por qué, con datos medidos:**
-  - el motor JS reproduce **exactamente** el código Python en **900 de 900** casos de prueba;
-  - una consulta del cuestionario tarda **~3 ms**;
-  - la descarga inicial es de **~1.36 MB** con brotli;
+  - el motor JS reproduce **exactamente** el código Python en los **666 casos golden** vigentes
+    (en el prototipo inicial: 900 de 900);
+  - una consulta del cuestionario tarda **~5 ms**, con resultados enriquecidos (~3 ms en el prototipo);
+  - la descarga inicial es de **~1.41 MB** con brotli (~1.36 MB en el prototipo);
   - no hay funciones serverless, ni arranque en frío, ni límites de invocaciones.
 - **Riesgo principal:** dos implementaciones de la misma puntuación (Python y JS). Se controla
   con *golden tests* generados por Python que la web debe pasar al 100 % antes de cada despliegue.
@@ -66,6 +67,20 @@ y para el autocompletar. **No** incluye imágenes ni enlaces a imágenes de Frag
 ---
 
 ## 2. Mediciones
+
+> **Cifras vigentes (re-medidas el 2026-12-01, artefactos `93a43fd`, Node 26):**
+>
+> | Archivo | Sin comprimir | brotli 11 |
+> |---|---|---|
+> | `modelo.bin` | 2,038 KB | 1,291 KB |
+> | `catalogo.json` | 475 KB | 114 KB |
+> | `manifest.json` | 19 KB | 7 KB |
+> | Total que descarga el navegador | 2,532 KB | 1,412 KB |
+> | `golden.json` (no se sirve) | 5,383 KB | — |
+>
+> Tiempos medianos (p95): `cuestionario()` 5.1 ms (6.0), `parecidos()` 2.7 ms (3.1), `buscar()` 0.6 ms (1.3).
+>
+> Las tablas de abajo son las del **prototipo** (commit `64124dc`), conservadas como registro.
 
 Máquina local: Windows 11, Intel 12 hilos, Python 3.12 + numpy 2.5, Node 26.
 Reproducible con `python scripts/build_artifacts.py` (desde `ml/`), `python bench/bench_py.py`,
@@ -259,7 +274,9 @@ La interfaz debe empujar hacia el caso 1 sin prometer más.
 **Mensajes que sí**
 - "Parecidos según notas y acordes descritos por la comunidad de Fragrantica."
 - "Pruébalo antes de comprar."
-- **Página "Cómo funciona":** método, métricas reales (0.50 hit rate en prueba; límites de
+- **Página "Cómo funciona":** método, métricas reales ("parecidos a uno" tal como lo sirve la web,
+  con la regla de colecciones: ~0.48 de hit rate en desarrollo, Exp 7b; el 0.50 de prueba es del
+  modelo sin esa regla; límites de
   §Límites del README) y atribución completa.
 
 **Pie de página fijo:** atribución al dataset (Kaggle, ledecanteur) y a Fragrantica, licencia
@@ -331,7 +348,7 @@ flowchart LR
     end
 
     T -- sí --> V[Vercel Hobby<br/>CDN estático]
-    V --> NAV[Navegador:<br/>autocompletar + motor.js<br/>~3 ms por consulta]
+    V --> NAV[Navegador:<br/>autocompletar + motor.js<br/>~5 ms por consulta]
 
     NAV -. v2: me gusta / no .-> FB[Endpoint de feedback<br/>Vercel Function o AWS Lambda]
     FB -.-> DB[(Almacén de feedback)]
@@ -381,7 +398,7 @@ PerfumeCrush/
 | Riesgo | Probabilidad | Mitigación |
 |---|---|---|
 | Python y JS divergen al cambiar el modelo | media | golden tests obligatorios antes de desplegar; hash de versión compartido |
-| 1.36 MB lento en móvil con mala red (~7 s en 4G lento) | media | autocompletar primero (137 KB); modelo en segundo plano; reducir con float16 solo si los golden siguen al 100 % |
+| 1.41 MB lento en móvil con mala red (8.1 s medidos hasta poder escribir con 4G lenta; auditoría 05) | media | autocompletar primero (137 KB); modelo en segundo plano; reducir con float16 solo si los golden siguen al 100 % |
 | El conjunto derivado queda descargable por cualquiera | segura (es estático) | permitido por CC BY-NC-SA con atribución y misma licencia: nota de licencia en `manifest.json`, en el pie de página y en "Cómo funciona" |
 | `data/` no está en git, pero Vercel suele construir desde git | segura | decisión 2 (§10) |
 | Superar 100 GB/mes de transferencia | baja para un portafolio | caché larga en los artefactos (nombre con hash) |
