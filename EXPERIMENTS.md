@@ -561,3 +561,66 @@ del cuestionario (popularidad: 26–27 % con un acorde rechazado).
   (B: ~0.15–0.16 de recall de parecidos frente a ~0.01–0.03 sin ancla).
 - La validación queda consumida para el cuestionario; los valores absolutos aquí son algo
   más altos que en ajuste (muestra más fácil), no un efecto del ajuste.
+
+---
+
+## Exp 6 — Resultados por secciones de popularidad (solo ajuste, descriptivo) (2026-11-30)
+
+**Qué cambió:** nueva salida `recomendar_por_secciones()` en `cuestionario.py`. Recorre el
+ranking (pesos ajustados de Exp 5a) una vez y llena dos secciones de 5:
+**"Populares"** (tercio más votado del catálogo, people ≥ 1,167) y **"Menos conocidos"**
+(tercio menos votado, people < 562). Máximo 2 por colección en el conjunto. El tercio medio
+no se muestra. No se ajusta nada. Script: `scripts/exp06_secciones.py`; salida en
+`data/resultados/exp06_secciones_ajuste.{txt,csv}`.
+
+**Predicción previa:** Populares > Menos conocidos en recall, sobre todo por haber menos
+relevantes de nicho; secciones juntas pierden poco frente al top 10; los menos conocidos
+salen de muy abajo en el ranking (puesto mediano ≥ 30).
+
+### Sesgo de la verdad de campo
+
+Relevantes de ajuste por tercio de popularidad: **alto 55.6 %**, medio 25.7 %, bajo 18.7 %.
+Solo el 54 % de los perfiles tiene algún relevante en el tercio bajo (93 % en el alto).
+
+### Resultados (ajuste, media de las 4 condiciones)
+
+| Lista | k | hit (G) | recall (rel sin t) | recall dentro de su tercio | puesto global mediano | people mediana |
+|---|---|---|---|---|---|---|
+| Top 10 global | 10 | 0.332 | 0.0797 | — | 5.5 | 999 |
+| **Secciones juntas** | 10 | 0.316 | 0.0751 | — | 8.4 | 990 |
+| Top 5 global | 5 | 0.263 | 0.0635 | — | 3.0 | 1,160 |
+| Sección Populares | 5 | 0.264 | 0.0648 | 0.103 | 7.9 | 2,877 |
+| Sección Menos conocidos | 5 | 0.116 | 0.0203 | 0.089 | 11.0 | 355 |
+
+"Recall dentro de su tercio" = relevantes de ese tercio encontrados / min(relevantes de ese
+tercio, 5), solo en perfiles que tienen alguno.
+
+Recall (rel sin t) por condición:
+
+| Lista | A0 | A1 | B0 | B1 |
+|---|---|---|---|---|
+| Top 10 global | 0.0303 | 0.0092 | **0.1441** | **0.1353** |
+| Secciones juntas | **0.0306** | **0.0120** | 0.1326 | 0.1253 |
+
+Bootstrap pareado (unidad = perfume t):
+- Secciones juntas − top 10: recall **−0.0046 [−0.0076, −0.0018]**, hit −0.0156 [−0.0237, −0.0070].
+- Populares − Menos conocidos: recall +0.0446 [+0.0398, +0.0494], hit +0.148 [+0.134, +0.162].
+
+### Conclusión
+
+- **Coste pequeño pero real:** las secciones pierden 0.0046 de recall (−6 % relativo) y 1.6 pp
+  de hit frente al top 10 global. Con ancla (B) se pierde ~1 pp de recall; sin ancla y con
+  ruido (A1) las secciones incluso **ganan** (0.0120 vs 0.0092): diversificar ayuda cuando el
+  perfil es impreciso.
+- **La sección Menos conocidos rinde poco en recall global, pero sobre todo por la verdad de
+  campo:** dentro de su propio tercio encuentra 0.089 de los parecidos frente a 0.103 de
+  Populares. El ranking es casi igual de bueno; lo que hay es muchos menos parecidos
+  "menos conocidos" que encontrar (18.7 % de los relevantes).
+- **Los menos conocidos no salen de muy abajo:** puesto global mediano 11 (predicción ≥ 30,
+  incorrecta). El tercio bajo es un tercio del catálogo, así que hay candidatos cerca del top.
+- **"Menos conocidos" ≠ "nicho":** en la demo salen Zara, Avon, Bath & Body Works: marcas
+  masivas con pocos votos en Fragrantica. El nombre en la web debe ser "menos votados" o
+  "menos conocidos", no "nicho".
+- Esto también responde a la duda de sesgo: el modelo **no** es mucho peor encontrando
+  parecidos poco votados; la evaluación global los infravalora porque la verdad de campo
+  está concentrada en perfumes populares.

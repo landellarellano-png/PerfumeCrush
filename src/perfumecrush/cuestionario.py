@@ -42,6 +42,9 @@ OBJETIVO_INTENSIDAD = {"suave": 0.2, "moderada": 0.5, "intensa": 0.8}
 UMBRAL_RECHAZO_DURO = 0.5   # strength >= 50 -> se excluye
 MAX_POR_COLECCION = 2
 
+# Secciones de resultados por tercil de popularidad (`people`) del catálogo
+SECCIONES = {"populares": 2, "menos conocidos": 0}
+
 PESOS_INICIALES = {"w_fam": 1.0, "w_anc": 1.0,
                    "lambda_ctx": 0.3, "lambda_rej": 0.5, "lambda_q": 0.05}
 
@@ -89,6 +92,11 @@ class RecomendadorCuestionario:
         C, m = np.nanmean(rating), np.median(gente)
         bayes = (gente * rating + m * C) / (gente + m)
         self.calidad = (bayes - bayes.min()) / (bayes.max() - bayes.min())
+
+        # Nivel de popularidad por tercil de `people` en el catálogo: 0 bajo, 1 medio, 2 alto
+        cortes = np.quantile(gente, [1 / 3, 2 / 3])
+        self.cortes_popularidad = cortes
+        self.nivel_popularidad = np.searchsorted(cortes, gente, side="right")
 
     # ---------------------------------------------------------------- partes
     def vector_usuario(self, resp, pesos):
@@ -180,6 +188,28 @@ class RecomendadorCuestionario:
 
     def recomendar(self, resp, k=10, pesos=None):
         return self.top_con_tope_coleccion(self.puntuar(resp, pesos), k)
+
+    def recomendar_por_secciones(self, resp, k_por_seccion=5, pesos=None):
+        """Top por secciones de popularidad, recorriendo el ranking una sola vez.
+
+        El máximo por colección se aplica al conjunto de todas las secciones.
+        Devuelve {nombre_sección: [filas]} en orden de score.
+        """
+        score = self.puntuar(resp, pesos)
+        conteo = {}
+        out = {nombre: [] for nombre in SECCIONES}
+        llenas = 0
+        for f in np.argsort(-score, kind="stable"):
+            if not np.isfinite(score[f]) or llenas == len(SECCIONES):
+                break
+            for nombre, nivel in SECCIONES.items():
+                if self.nivel_popularidad[f] == nivel and len(out[nombre]) < k_por_seccion:
+                    c = self.coleccion[f]
+                    if conteo.get(c, 0) < MAX_POR_COLECCION:
+                        conteo[c] = conteo.get(c, 0) + 1
+                        out[nombre].append(int(f))
+                        llenas += len(out[nombre]) == k_por_seccion
+        return out
 
     def recomendar_popular(self, resp, k=10):
         """Línea base: los más votados (people), filtrando solo por género y anclas."""
