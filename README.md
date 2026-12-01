@@ -104,26 +104,33 @@ parecidos del objetivo (sin contar al propio objetivo), media de 4 escenarios.
 
 ## Reproducir
 
-1. Descarga el dataset (ver abajo), guarda `perfumes.jsonl` en la raíz del repositorio y genera
-   el catálogo filtrado (`data/perfumes_final.jsonl`, 11,144 perfumes):
+El repositorio tiene dos partes separadas:
+- **`ml/`:** el modelo en Python, que es la fuente de verdad.
+- **`web/`:** el sitio estático que consume los artefactos generados por `ml/`.
+
+1. Descarga el dataset (ver abajo) y guarda `perfumes.jsonl` en `ml/data/crudo/`.
+2. Desde `ml/`, instala las dependencias con [uv](https://docs.astral.sh/uv/): `uv sync`
+3. Genera el catálogo filtrado (`ml/data/perfumes_final.jsonl`, 11,144 perfumes):
    `uv run python scripts/crear_catalogo.py`
-2. Instala dependencias con [uv](https://docs.astral.sh/uv/): `uv sync`
-3. Ejecuta los scripts en orden:
+4. Ejecuta los scripts en orden (desde `ml/`):
 
-| Script | Qué hace |
+| Script (`ml/scripts/`) | Qué hace |
 |---|---|
-| `scripts/crear_catalogo.py` | Catálogo filtrado desde el crudo de Kaggle |
-| `scripts/crear_split.py` | Partición desarrollo / prueba |
-| `scripts/exp00b_baselines_dev.py` | Líneas base en desarrollo |
-| `scripts/exp01_idf.py`, `exp01b_idf_sin_raros.py` | Acordes con IDF |
-| `scripts/exp02_notas.py`, `exp02b_sin_misma_marca.py`, `exp02c_beta.py` | Bloque de notas |
-| `scripts/exp03_prueba.py prueba` | Evaluación final en prueba |
-| `scripts/crear_split_cuestionario.py` | Partición ajuste / validación del cuestionario |
-| `scripts/exp04_cuestionario.py` … `exp07_excluir_coleccion_ancla.py` | Cuestionario |
-| `scripts/demo_cuestionario.py` | Demo con perfiles de ejemplo |
+| `crear_catalogo.py` | Catálogo filtrado desde el crudo de Kaggle |
+| `crear_split.py` | Partición desarrollo / prueba |
+| `exp00b_baselines_dev.py` | Líneas base en desarrollo |
+| `exp01_idf.py`, `exp01b_idf_sin_raros.py` | Acordes con IDF |
+| `exp02_notas.py`, `exp02b_sin_misma_marca.py`, `exp02c_beta.py` | Bloque de notas |
+| `exp03_prueba.py prueba` | Evaluación final en prueba |
+| `crear_split_cuestionario.py` | Partición ajuste / validación del cuestionario |
+| `exp04_cuestionario.py` … `exp07_excluir_coleccion_ancla.py` | Cuestionario |
+| `demo_cuestionario.py` | Demo con perfiles de ejemplo |
+| `build_artifacts.py` | Artefactos de la web (`web/public/data/`) y golden tests (`web/tests/`) |
 
-Código reutilizable en `src/perfumecrush/`: `evaluacion.py` (catálogo, vectores, evaluador,
-bootstrap), `cuestionario.py` (recomendador) y `simulador.py` (perfiles simulados).
+Código reutilizable en `ml/src/perfumecrush/`:
+- `evaluacion.py`: catálogo, vectores, evaluador y bootstrap;
+- `cuestionario.py`: el recomendador;
+- `simulador.py`: los perfiles simulados.
 
 ## Datos y licencia
 

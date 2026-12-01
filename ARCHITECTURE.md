@@ -1,8 +1,8 @@
 # Arquitectura para publicar PerfumeCrush en Vercel (propuesta)
 
 Estado: **pendiente de confirmación.** No hay web implementada. Lo que sí existe son
-prototipos para medir: `scripts/build_artifacts.py` (artefactos), `bench/runtime_py.py` y
-`bench/runtime.mjs` (motores mínimos), y `bench/bench_*.py|mjs` (mediciones).
+prototipos para medir: `ml/scripts/build_artifacts.py` (artefactos), `ml/bench/runtime_py.py` y
+`ml/bench/runtime.mjs` (motores mínimos), y `ml/bench/bench_*.py|mjs` (mediciones).
 Fecha de las mediciones y de la consulta de documentación: 2026-11-30.
 
 ---
@@ -24,7 +24,7 @@ Fecha de las mediciones y de la consulta de documentación: 2026-11-30.
 
 ## 1. Qué necesita el runtime (contrato mínimo de datos)
 
-Partí de lo que usan de verdad `src/perfumecrush/cuestionario.py` y la búsqueda de parecidos
+Partí de lo que usan de verdad `ml/src/perfumecrush/cuestionario.py` y la búsqueda de parecidos
 (modelo de Exp 3). Todo lo demás del dataset sobra en producción.
 
 ### 1.1 Arrays numéricos — `modelo.bin` (little-endian) + `manifest.json`
@@ -68,7 +68,7 @@ y para el autocompletar. **No** incluye imágenes ni enlaces a imágenes de Frag
 ## 2. Mediciones
 
 Máquina local: Windows 11, Intel 12 hilos, Python 3.12 + numpy 2.5, Node 26.
-Reproducible con `python scripts/build_artifacts.py`, `python bench/bench_py.py`,
+Reproducible con `python scripts/build_artifacts.py` (desde `ml/`), `python bench/bench_py.py`,
 `node bench/bench_js.mjs` y `node bench/medir_tamanos.mjs`.
 
 ### 2.1 Tamaños
@@ -208,7 +208,7 @@ densa y los filtros, la exclusión de la colección del ancla y el máximo por c
 
 - **Qué son:** casos de entrada con el resultado exacto que da el código Python de referencia.
   La web solo se despliega si su motor JS reproduce el 100 %.
-- **Cómo se generan:** `scripts/build_artifacts.py` escribe `golden.json` a partir de
+- **Cómo se generan:** `ml/scripts/build_artifacts.py` escribe `golden.json` a partir de
   `RecomendadorCuestionario` y del coseno de Exp 3. Hoy tiene 300 perfiles del cuestionario
   (4 escenarios) y 300 de parecidos, con el top 10 y las secciones.
 - **Qué falta añadir en la fase 1:**
@@ -295,7 +295,7 @@ ni emails.
 - **Novedad:** % de perfumes que no conocía.
 - **Acierto real:** % de "lo he olido y me gusta ≥ 4" entre los que ya conocía.
 
-**Registro:** `data/evaluacion_humana/respuestas.csv` (fuera de git, como todo `data/`). Una
+**Registro:** `ml/data/evaluacion_humana/respuestas.csv` (fuera de git, como todo `ml/data/`). Una
 fila por persona × perfume:
 
 ```
@@ -315,10 +315,10 @@ resultados se registran sin ajustar el modelo antes de terminar.
 ```mermaid
 flowchart LR
     subgraph Local["Tu máquina (Python, fuente de verdad)"]
-        K[(perfumes.jsonl<br/>crudo Kaggle)] --> CC[scripts/crear_catalogo.py]
-        CC --> PF[(data/perfumes_final.jsonl)]
-        PF --> REF[src/perfumecrush/<br/>cuestionario.py + evaluacion.py]
-        REF --> BA[scripts/build_artifacts.py]
+        K[(ml/data/crudo/perfumes.jsonl<br/>crudo Kaggle)] --> CC[ml/scripts/crear_catalogo.py]
+        CC --> PF[(ml/data/perfumes_final.jsonl)]
+        PF --> REF[ml/src/perfumecrush/<br/>cuestionario.py + evaluacion.py]
+        REF --> BA[ml/scripts/build_artifacts.py]
         BA --> ART[(modelo.bin · manifest.json<br/>catalogo.json)]
         BA --> GOLD[(golden.json)]
     end
@@ -339,30 +339,31 @@ flowchart LR
 
 ---
 
-## 8. Estructura de carpetas propuesta
+## 8. Estructura de carpetas
+
+Aplicada el 2026-11-30: `ml/` y `web/` separados.
 
 ```
 PerfumeCrush/
-├── src/perfumecrush/          # Modelo de referencia en Python (fuente de verdad)
-├── scripts/
-│   ├── crear_catalogo.py
-│   ├── build_artifacts.py     # genera web/public/data/* + golden.json
-│   └── exp*.py
-├── bench/                     # prototipos y mediciones de este documento
+├── ml/                        # Modelo de referencia en Python (fuente de verdad)
+│   ├── src/perfumecrush/
+│   ├── scripts/               # crear_catalogo, exp*, build_artifacts
+│   ├── bench/                 # prototipos y mediciones de este documento
+│   ├── docs/                  # diseño del cuestionario
+│   ├── data/                  # crudo, catálogo, particiones, resultados (NO en git)
+│   └── pyproject.toml, uv.lock
 ├── web/                       # raíz del proyecto en Vercel
 │   ├── index.html             # inicio: "¿hay un perfume que te encante?"
 │   ├── cuestionario.html
 │   ├── como-funciona.html     # método, métricas, límites, atribución
 │   ├── src/
-│   │   ├── motor.js           # de bench/runtime.mjs (puntuación)
-│   │   ├── buscar.js          # autocompletar
+│   │   ├── motor.js           # puntuación (de ml/bench/runtime.mjs)
+│   │   ├── API.md
 │   │   └── ui.js
-│   ├── public/data/           # artefactos generados (ver decisión 2)
-│   ├── tests/golden.test.mjs
-│   └── package.json           # solo para tests (y Vite si se elige)
-├── ARCHITECTURE.md
-├── EXPERIMENTS.md
-└── README.md
+│   ├── public/data/           # artefactos derivados (SÍ en git, decisión de CLAUDE.md)
+│   ├── tests/                 # golden.json + tests de Node
+│   └── package.json           # solo para `npm test`
+├── ARCHITECTURE.md, EXPERIMENTS.md, README.md, LICENSE
 ```
 
 ---

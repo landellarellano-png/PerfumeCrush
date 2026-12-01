@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { Motor } from "./runtime.mjs";
 
-const ART = new URL("../data/artifacts/", import.meta.url);
+const ART = new URL("../../web/public/data/", import.meta.url);
+const GOLDEN = new URL("../../web/tests/golden.json", import.meta.url);
 const t0 = performance.now();
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", ART), "utf8"));
 const bin = readFileSync(new URL("modelo.bin", ART));
@@ -13,7 +14,7 @@ const motor = new Motor(manifest, buffer);
 const catalogo = JSON.parse(readFileSync(new URL("catalogo.json", ART), "utf8"));
 const tCarga = performance.now() - t0;
 
-const casos = JSON.parse(readFileSync(new URL("golden.json", ART), "utf8")).casos;
+const casos = JSON.parse(readFileSync(GOLDEN, "utf8")).casos;
 const cuest = casos.filter(c => c.tipo === "cuestionario"), parec = casos.filter(c => c.tipo === "parecidos");
 
 const t1 = performance.now(); motor.recomendar(cuest[0].resp); const tPrimera = performance.now() - t1;

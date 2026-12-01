@@ -2,7 +2,7 @@
 # # Catálogo filtrado: data/perfumes_final.jsonl a partir del crudo de Kaggle
 # Criterios (CLAUDE.md): people >= 500, o year >= 2020 y people >= 200.
 # Se descartan los perfumes sin acordes. Se conservan solo los campos que usa el proyecto.
-# Uso: python scripts/crear_catalogo.py [ruta_del_crudo]   (por defecto: perfumes.jsonl)
+# Uso: python scripts/crear_catalogo.py [ruta_del_crudo]   (por defecto: data/crudo/perfumes.jsonl)
 # Si el catálogo ya existe, solo verifica que coincide y no lo sobrescribe.
 
 # %%
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from perfumecrush.evaluacion import RAIZ, RUTA_CATALOGO
 
-RUTA_CRUDO = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "perfumes.jsonl"
+RUTA_CRUDO = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "data" / "crudo" / "perfumes.jsonl"
 
 MIN_PEOPLE = 500
 MIN_PEOPLE_RECIENTE = 200

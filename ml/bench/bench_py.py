@@ -11,12 +11,12 @@ import numpy as np  # noqa: E402
 
 t_numpy = time.perf_counter() - t0
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
-from runtime_py import ART, Motor  # noqa: E402
+from runtime_py import GOLDEN, Motor  # noqa: E402
 
 t1 = time.perf_counter()
 motor = Motor()
 t_carga = time.perf_counter() - t1
-golden = json.loads((ART / "golden.json").read_text(encoding="utf-8"))["casos"]
+golden = json.loads(GOLDEN.read_text(encoding="utf-8"))["casos"]
 cuest = [c for c in golden if c["tipo"] == "cuestionario"]
 parec = [c for c in golden if c["tipo"] == "parecidos"]
 

@@ -1,4 +1,4 @@
-"""Motor mínimo en Python que solo lee data/artifacts/ (prototipo de las opciones B y C).
+"""Motor mínimo en Python que solo lee web/public/data/ (prototipo de las opciones B y C).
 
 Replica la puntuación de src/perfumecrush/cuestionario.py sin pandas ni el dataset.
 Desempate: por índice de fila (orden estable).
@@ -9,7 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
-ART = Path(__file__).resolve().parents[1] / "data" / "artifacts"
+ART = Path(__file__).resolve().parents[2] / "web" / "public" / "data"
+GOLDEN = Path(__file__).resolve().parents[2] / "web" / "tests" / "golden.json"
 
 
 class Motor:

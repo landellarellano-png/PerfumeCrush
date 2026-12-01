@@ -1,7 +1,7 @@
 // Tamaño de cada artefacto sin comprimir, gzip -9 y brotli 11. Uso: node bench/medir_tamanos.mjs
 import { readFileSync, readdirSync } from "node:fs";
 import { gzipSync, brotliCompressSync, constants } from "node:zlib";
-const ART = new URL("../data/artifacts/", import.meta.url);
+const ART = new URL("../../web/public/data/", import.meta.url);
 const filas = [];
 for (const f of readdirSync(ART)) {
   const b = readFileSync(new URL(f, ART));

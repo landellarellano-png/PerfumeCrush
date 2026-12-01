@@ -9,7 +9,10 @@ wheels/
 # Virtual environments
 .venv
 
-# Datos crudos (licencia CC BY-NC-SA, no se suben)
-data/
-perfumes.csv
-perfumes.jsonl
+# Node
+node_modules/
+
+# Datos (licencia CC BY-NC-SA): crudos e intermedios NO se suben
+/ml/data/
+# Excepción decidida (CLAUDE.md): SÍ se versionan los artefactos derivados de la web
+# en /web/public/data/ (no los ignora ninguna regla de este archivo)

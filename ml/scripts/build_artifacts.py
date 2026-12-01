@@ -1,10 +1,10 @@
 # %% [markdown]
 # # Artefactos para servir PerfumeCrush (contrato mínimo de datos del runtime)
-# Genera en data/artifacts/:
+# Genera en ../web/public/data/ (se sirven) y ../web/tests/ (golden, no se sirve):
 #   modelo.bin + manifest.json : arrays numéricos (little-endian) que necesita la puntuación
 #   catalogo.json              : textos para mostrar y autocompletar
 #   golden.json                : perfiles con resultados esperados del código Python de referencia
-# Los artefactos son datos DERIVADOS del dataset (CC BY-NC-SA 4.0): no van a git.
+# Son datos DERIVADOS (CC BY-NC-SA 4.0). Se versionan por decisión explícita (CLAUDE.md).
 
 # %%
 import hashlib
@@ -21,8 +21,10 @@ from perfumecrush.evaluacion import (RAIZ, RUTA_CATALOGO, cargar_catalogo,
                                      construir_verdad, representacion_final)
 from perfumecrush.simulador import generar_perfiles
 
-SALIDA = RAIZ / "data" / "artifacts"
+SALIDA = RAIZ.parent / "web" / "public" / "data"
+SALIDA_TESTS = RAIZ.parent / "web" / "tests"
 SALIDA.mkdir(parents=True, exist_ok=True)
+SALIDA_TESTS.mkdir(parents=True, exist_ok=True)
 N_GOLDEN_POR_CONDICION = 75
 N_GOLDEN_PARECIDOS = 300
 
@@ -137,7 +139,7 @@ for f in rng.choice(n, size=N_GOLDEN_PARECIDOS, replace=False):
     sims[f] = -np.inf
     casos.append({"tipo": "parecidos", "fila": int(f),
                   "top10": [int(x) for x in np.argsort(-sims, kind="stable")[:10]]})
-(SALIDA / "golden.json").write_text(json.dumps({"version": manifest["version"], "casos": casos},
+(SALIDA_TESTS / "golden.json").write_text(json.dumps({"version": manifest["version"], "casos": casos},
                                                ensure_ascii=False), encoding="utf-8")
 
 print(f"nnz AB: {len(ab_data)} ({len(ab_data) / n:.1f} por perfume) | nnz acordes: {len(acc_strength)}")

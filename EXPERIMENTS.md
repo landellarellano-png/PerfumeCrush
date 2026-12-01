@@ -2,6 +2,9 @@
 
 Cada experimento: qué cambió, métricas, conclusión. Script: `scripts/evaluar_baselines.py`.
 
+> **Nota de rutas (2026-11-30):** el código Python se movió a `ml/`. Las rutas `scripts/…`,
+> `src/…` y `data/…` de este registro son relativas a `ml/`.
+
 ---
 
 ## Exp 0 — Líneas base (2026-11-30)

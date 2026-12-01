@@ -1,4 +1,4 @@
-// Motor mínimo en JavaScript que solo lee data/artifacts/ (prototipo de la opción A).
+// Motor mínimo en JavaScript que solo lee web/public/data/ (prototipo de la opción A).
 // Replica la puntuación de src/perfumecrush/cuestionario.py. Funciona igual en el
 // navegador (cambiando la carga de archivos por fetch). Desempate: por índice de fila.
 
