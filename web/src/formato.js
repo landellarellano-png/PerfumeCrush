@@ -4,9 +4,9 @@
 
 const MAX_NOMBRES = 4;
 
-/** "Dior · 2015" (o solo la marca si no hay año). */
-export function lineaMarca(r) {
-  return r.anio ? `${r.marca} · ${r.anio}` : r.marca;
+/** "Dior · 2015" (o solo la marca si no hay año); con `genero`, "Natura · 2015 · masculino". */
+export function lineaMarca(r, genero = null) {
+  return [r.marca, r.anio, genero].filter(Boolean).join(" · ");
 }
 
 /** Lista corta en español: "a, b y c"; si hay más de `max`, "a, b, c, d y 3 más". */
@@ -20,28 +20,38 @@ export function listaCorta(nombres, max = MAX_NOMBRES) {
 }
 
 /**
- * Frases del "porqué" de un resultado a partir de sus coincidencias.
+ * Frases del "porqué" de un resultado a partir de sus coincidencias, diciendo siempre
+ * "de qué" son los números (auditoría H18). `referencia` = nombre del perfume consultado.
  * Devuelve [] si no comparte nada (la interfaz no muestra la sección).
- * Ej.: ["Acordes en común: vainilla, ámbar y dulce (3 de 8)",
- *       "Notas en común: Tonka Bean y Vanilla (2 de 12)"]
+ * Ej.: ["Comparte 3 de los 8 acordes principales de Sauvage: vainilla, ámbar y dulce",
+ *       "Comparte todas las notas de Sauvage: Bergamot y Pepper"]
  */
-export function frasesPorque(coincidencias) {
+export function frasesPorque(coincidencias, referencia = "tu referencia") {
   if (!coincidencias) return [];
   const frases = [];
   const { acordes, notas } = coincidencias;
   if (acordes.n_compartidos > 0) {
-    frases.push(`Acordes en común: ${listaCorta(acordes.compartidos)} (${acordes.n_compartidos} de ${acordes.total_referencia})`);
+    const cuantos = acordes.n_compartidos === acordes.total_referencia
+      ? "todos los acordes principales"
+      : `${acordes.n_compartidos} de los ${acordes.total_referencia} acordes principales`;
+    frases.push(`Comparte ${cuantos} de ${referencia}: ${listaCorta(acordes.compartidos)}`);
   }
   if (notas.n_compartidos > 0) {
-    frases.push(`Notas en común: ${listaCorta(notas.compartidos)} (${notas.n_compartidos} de ${notas.total_referencia})`);
+    const cuantas = notas.n_compartidos === notas.total_referencia
+      ? "todas las notas"
+      : `${notas.n_compartidos} de las ${notas.total_referencia} notas`;
+    frases.push(`Comparte ${cuantas} de ${referencia}: ${listaCorta(notas.compartidos)}`);
   }
   return frases;
 }
 
-/** Etiquetas cortas para mostrar como "chips" (sección, familia, temporada, marca conocida). */
+/**
+ * Etiquetas cortas para mostrar como "chips". De la sección solo se muestra "Fuera del radar"
+ * (decisión D2 de la auditoría: "Populares" dejaba a un tercio de los resultados sin etiqueta).
+ */
 export function etiquetas(r) {
   const out = [];
-  if (r.seccion) out.push({ texto: r.seccion, tipo: r.seccion === "Populares" ? "popular" : "radar" });
+  if (r.seccion === "Fuera del radar") out.push({ texto: r.seccion, tipo: "radar" });
   if (r.familia_dominante) out.push({ texto: r.familia_dominante, tipo: "familia" });
   if (r.etiquetas.temporada) out.push({ texto: r.etiquetas.temporada, tipo: "temporada" });
   if (r.etiquetas.marca_conocida) out.push({ texto: r.etiquetas.marca_conocida, tipo: "aviso" });

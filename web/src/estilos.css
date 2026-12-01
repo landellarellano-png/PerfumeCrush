@@ -133,7 +133,6 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
   font-size: .78rem; padding: .15rem .55rem; border-radius: 999px;
   background: var(--fondo); border: 1px solid var(--borde); color: var(--suave);
 }
-.chip-popular { background: var(--acento-claro); color: var(--acento); border-color: transparent; }
 .chip-radar { background: var(--radar-claro); color: var(--radar); border-color: transparent; }
 .chip-aviso { background: var(--aviso-claro); color: var(--aviso); border-color: transparent; }
 

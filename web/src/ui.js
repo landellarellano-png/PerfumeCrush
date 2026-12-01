@@ -73,7 +73,7 @@ function actualizarSugerencias() {
     li.id = `sug-${i}`;
     li.setAttribute("role", "option");
     li.setAttribute("aria-selected", "false");
-    li.append(el("span", "s-nombre", f.nombre), el("span", "s-marca", lineaMarca(f)));
+    li.append(el("span", "s-nombre", f.nombre), el("span", "s-marca", lineaMarca(f, motor.generoSiHomonimo(f.id))));
     li.addEventListener("mousedown", (ev) => { ev.preventDefault(); elegir(i); });
     sugerencias.append(li);
   });
@@ -125,10 +125,10 @@ function chips(r) {
   return ul;
 }
 
-function tarjeta(r, { conBoton = true } = {}) {
+function tarjeta(r, { conBoton = true, referencia } = {}) {
   const li = el("li", "tarjeta");
-  li.append(el("p", "r-nombre", r.nombre), el("p", "r-marca", lineaMarca(r)), chips(r));
-  const frases = frasesPorque(r.coincidencias);
+  li.append(el("p", "r-nombre", r.nombre), el("p", "r-marca", lineaMarca(r, motor.generoSiHomonimo(r.id))), chips(r));
+  const frases = frasesPorque(r.coincidencias, referencia);
   if (frases.length) {
     const ul = el("ul", "porque");
     for (const f of frases) ul.append(el("li", null, f));
@@ -161,17 +161,17 @@ function mostrarParecidos(id, { actualizarUrl = true } = {}) {
   cajaRef.replaceChildren(
     el("p", "r-etiqueta", "Parecidos a"),
     el("p", "r-nombre", ref.nombre),
-    el("p", "r-marca", lineaMarca(ref)),
+    el("p", "r-marca", lineaMarca(ref, motor.generoSiHomonimo(ref.id))),
     chips(ref),
   );
 
-  $("lista-parecidos").replaceChildren(...resultados.map((r) => tarjeta(r)));
+  $("lista-parecidos").replaceChildren(...resultados.map((r) => tarjeta(r, { referencia: ref.nombre })));
 
   const det = $("otras-versiones");
   det.hidden = otras.length === 0;
   det.open = false;
   $("titulo-otras").textContent = tituloOtrasVersiones(otras.length);
-  $("lista-otras").replaceChildren(...otras.map((r) => tarjeta(r)));
+  $("lista-otras").replaceChildren(...otras.map((r) => tarjeta(r, { referencia: ref.nombre })));
 
   $("resultados").hidden = false;
   estado.textContent = "";  // borrar avisos anteriores ("No encontramos…")
