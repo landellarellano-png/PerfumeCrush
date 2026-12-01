@@ -693,3 +693,58 @@ recall sin t +0.0011 [+0.0002, +0.0026] y +0.0011 [+0.0003, +0.0020].
   los modelos elegidos cambia.
 - Los scripts de Exp 4, 5a, 5b y 6 fijan `excluir_coleccion_ancla=False`: se calcularon antes de
   la regla de Exp 7, que quedó activa por defecto y les impedía reproducir sus propios números.
+
+---
+
+## Exp 7b — Regla de colecciones en "parecidos a uno" (solo desarrollo, descriptivo) (2026-11-30)
+
+**Qué cambió:** se mide la regla decidida para la web (CLAUDE.md): excluir la colección del
+perfume consultado y máx. 2 por colección, con "otras versiones de esta línea" aparte.
+Variantes sobre los 2,453 perfumes de desarrollo (prueba y validación no se tocan):
+V0 = sin reglas (modelo de Exp 3), V1 = solo máx. 2 por colección, V2 = regla de CLAUDE.md.
+Implementación de referencia: `ml/src/perfumecrush/web_referencia.py` (similitud en float64;
+V0 reproduce exactamente Exp 3 en desarrollo: 0.5499 / 0.2020).
+Script: `ml/scripts/exp07b_reglas_parecidos.py`; salida en `ml/data/resultados/exp07b_reglas_parecidos.txt`.
+
+**Predicción previa:** verdad original: V2 −5 a −8 pp de hit y ~−3 pp de recall; V1 ~−1 pp.
+Verdad reducida: V2 igual o algo mejor que V0 (+0.5 pp de hit); V1 ≈ V0.
+
+El 13.6 % de los relevantes de desarrollo son de la colección consultada; el 29.8 % de los
+perfumes tiene al menos uno.
+
+### Verdad original (2,453 perfumes)
+
+| Variante | hit@10 | recall@10 |
+|---|---|---|
+| V0 sin reglas | 0.5499 | 0.2020 |
+| V1 máx. 2 por colección | 0.5471 | 0.1962 |
+| V2 regla CLAUDE.md | 0.4688 | 0.1600 |
+
+V1 − V0: hit −0.0029 [−0.0053, −0.0004], recall −0.0058 [−0.0075, −0.0043].
+V2 − V0: hit **−0.0811 [−0.0913, −0.0701]**, recall **−0.0420 [−0.0468, −0.0376]**.
+
+### Verdad reducida (sin relevantes de la colección consultada; 2,400 perfumes)
+
+| Variante | hit@10 | recall@10 |
+|---|---|---|
+| V0 sin reglas | 0.4767 | 0.1788 |
+| V1 máx. 2 por colección | 0.4762 | 0.1774 |
+| V2 regla CLAUDE.md | **0.4792** | **0.1788** |
+
+V1 − V0: hit −0.0004 [−0.0025, +0.0017], recall −0.0014 [−0.0024, −0.0004].
+V2 − V0: hit +0.0025 [−0.0004, +0.0054], recall +0.0000 [−0.0013, +0.0014].
+
+### Conclusión
+
+- **La caída con la verdad original es la de los flankers:** V2 pierde 8.1 pp de hit y 4.2 pp
+  de recall porque el 13.6 % de los "me recuerda a" son de la propia colección (EDP, Elixir…),
+  que ahora se muestran aparte en "otras versiones de esta línea", no como recomendaciones.
+  Algo mayor que lo predicho (−5 a −8 pp hit; −3 pp recall).
+- **Sobre los parecidos de otras colecciones, la regla no cuesta nada:** V2 empata con V0
+  (hit +0.25 pp, IC incluye 0; recall idéntico). Predicción correcta en dirección, efecto
+  menor que +0.5 pp.
+- V1 (solo el tope) cuesta un poco de recall incluso en la verdad reducida (−0.14 pp, IC < 0):
+  limitar a 2 por colección sin excluir la propia deja entrar flankers que ocupan huecos.
+- **Cifra honesta para la web ("parecidos a uno" con la regla):** ~0.48 de hit rate y ~0.18 de
+  recall en desarrollo sobre parecidos de otras colecciones. La cifra de prueba (Exp 3, 0.502)
+  corresponde al modelo sin reglas.
