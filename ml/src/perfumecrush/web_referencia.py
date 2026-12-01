@@ -34,7 +34,7 @@ ACORDES_ES = {
     "smoky": "ahumado", "herbal": "herbal", "violet": "violeta",
     "yellow floral": "floral amarillo", "oud": "oud", "ozonic": "ozónico",
     "nutty": "a frutos secos", "mossy": "musgoso", "caramel": "caramelo",
-    "tuberose": "nardo", "cinnamon": "canela", "almond": "almendra", "coconut": "coco",
+    "tuberose": "tuberosa", "cinnamon": "canela", "almond": "almendra", "coconut": "coco",
     "tobacco": "tabaco", "marine": "marino", "honey": "miel", "aldehydic": "aldehídico",
     "salty": "salado", "cacao": "cacao", "coffee": "café", "cherry": "cereza",
     "rum": "ron", "metallic": "metálico", "chocolate": "chocolate", "conifer": "conífera",

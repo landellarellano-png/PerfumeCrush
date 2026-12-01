@@ -24,7 +24,7 @@ test("frasesPorque dice de qué son los números (H18), sin porcentajes", () => 
               notas: { compartidos: ["Bergamot"], n_compartidos: 1, total_referencia: 1 } };
   assert.deepEqual(frasesPorque(c, "Sauvage"), [
     "Comparte 2 de los 8 acordes principales de Sauvage: vainilla y ámbar",
-    "Comparte todas las notas de Sauvage: Bergamot",
+    "Comparte todas las notas de Sauvage: bergamota",
   ]);
   assert.deepEqual(frasesPorque(null), []);
 });
@@ -66,4 +66,14 @@ test("homónimos: el género distingue a Natura Essencial Exclusivo (12099 / 261
   const g = [motor.generoSiHomonimo(12099), motor.generoSiHomonimo(26140)];
   assert.ok(g.every(Boolean)); assert.notEqual(g[0], g[1]);
   assert.equal(motor.generoSiHomonimo(motor.buscar("dior sauvage", 1)[0].id), null);
+});
+
+test("notas en español (revisión 2026-12-01) y respaldo en inglés", () => {
+  const c = { acordes: { compartidos: [], n_compartidos: 0, total_referencia: 8 },
+              notas: { compartidos: ["Grapefruit", "Labdanum", "Tuberose", "Lily", "Pepperwood™"],
+                       n_compartidos: 5, total_referencia: 6 } };
+  assert.deepEqual(frasesPorque(c, "X"),
+    ["Comparte 5 de las 6 notas de X: toronja, labdanum, tuberosa, azucena y 1 más"]);
+  const c2 = { ...c, notas: { compartidos: ["Pepperwood™"], n_compartidos: 1, total_referencia: 6 } };
+  assert.deepEqual(frasesPorque(c2, "X"), ["Comparte 1 de las 6 notas de X: Pepperwood™"]);
 });

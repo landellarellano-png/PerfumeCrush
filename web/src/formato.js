@@ -2,6 +2,8 @@
 // Funciones puras (sin DOM): se prueban con `npm test` (tests/formato.test.mjs).
 // Regla de CLAUDE.md: nunca porcentajes de "match" ni cifras de acierto.
 
+import { notaEs } from "./notas_es.js";
+
 const MAX_NOMBRES = 4;
 
 /** "Dior · 2015" (o solo la marca si no hay año); con `genero`, "Natura · 2015 · masculino". */
@@ -24,7 +26,8 @@ export function listaCorta(nombres, max = MAX_NOMBRES) {
  * "de qué" son los números (auditoría H18). `referencia` = nombre del perfume consultado.
  * Devuelve [] si no comparte nada (la interfaz no muestra la sección).
  * Ej.: ["Comparte 3 de los 8 acordes principales de Sauvage: vainilla, ámbar y dulce",
- *       "Comparte todas las notas de Sauvage: Bergamot y Pepper"]
+ *       "Comparte todas las notas de Sauvage: bergamota y pimienta"]
+ * Las notas se muestran en español si están en NOTAS_ES (notas_es.js); si no, en inglés.
  */
 export function frasesPorque(coincidencias, referencia = "tu referencia") {
   if (!coincidencias) return [];
@@ -40,7 +43,7 @@ export function frasesPorque(coincidencias, referencia = "tu referencia") {
     const cuantas = notas.n_compartidos === notas.total_referencia
       ? "todas las notas"
       : `${notas.n_compartidos} de las ${notas.total_referencia} notas`;
-    frases.push(`Comparte ${cuantas} de ${referencia}: ${listaCorta(notas.compartidos)}`);
+    frases.push(`Comparte ${cuantas} de ${referencia}: ${listaCorta(notas.compartidos.map(notaEs))}`);
   }
   return frases;
 }
