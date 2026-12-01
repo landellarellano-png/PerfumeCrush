@@ -164,8 +164,9 @@ class RecomendadorCuestionario:
 
         Por velocidad, primero ordena solo los `preseleccion` mejores; si con ellos
         no se completan k (muchas colecciones repetidas), ordena todo el catálogo.
+        Desempate: menor índice de fila primero (mismo contrato que web/src/motor.js).
         """
-        cand = np.argpartition(-score, preseleccion)[:preseleccion]
+        cand = np.sort(np.argpartition(-score, preseleccion)[:preseleccion])
         top = self._recorrer(score, cand[np.argsort(-score[cand], kind="stable")], k)
         if len(top) < k:
             top = self._recorrer(score, np.argsort(-score, kind="stable"), k)

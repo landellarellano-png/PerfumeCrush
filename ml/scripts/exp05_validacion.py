@@ -23,7 +23,8 @@ df, id_a_fila = cargar_catalogo()
 verdad = construir_verdad(df, id_a_fila)
 split = json.loads((RAIZ / "data" / "split_cuestionario.json").read_text(encoding="utf-8"))
 filas = [int(id_a_fila[i]) for i in split[PARTE]]
-rec = RecomendadorCuestionario(df, *representacion_final(df))
+# Exp 4–6 se calcularon antes de la regla de Exp 7: se fija para reproducirlos
+rec = RecomendadorCuestionario(df, *representacion_final(df), excluir_coleccion_ancla=False)
 print(f"Parte: {PARTE} ({len(filas)} perfumes)")
 
 SIN_PESOS = {**PESOS_INICIALES, "lambda_ctx": 0.0, "lambda_rej": 0.0, "lambda_q": 0.0}

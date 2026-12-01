@@ -20,7 +20,8 @@ df, id_a_fila = cargar_catalogo()
 verdad = construir_verdad(df, id_a_fila)
 split = json.loads((RAIZ / "data" / "split_cuestionario.json").read_text(encoding="utf-8"))
 ajuste = [int(id_a_fila[i]) for i in split["ajuste"]]
-rec = RecomendadorCuestionario(df, *representacion_final(df))
+# Exp 4–6 se calcularon antes de la regla de Exp 7: se fija para reproducirlos
+rec = RecomendadorCuestionario(df, *representacion_final(df), excluir_coleccion_ancla=False)
 nivel = rec.nivel_popularidad
 gente = df["people"].to_numpy()
 print("Cortes de tercil de people:", rec.cortes_popularidad.round(0))

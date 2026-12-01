@@ -681,3 +681,15 @@ recall sin t +0.0011 [+0.0002, +0.0026] y +0.0011 [+0.0003, +0.0020].
 - Para el portafolio: las cifras de Exp 4–6 en el escenario B incluyen flankers del ancla
   como aciertos; con la regla activa, la cifra comparable es la de la verdad reducida
   (~0.13 de recall sin t).
+
+---
+
+## Nota técnica — Desempate por índice y reproducibilidad de Exp 4–6 (2026-11-30)
+
+- `top_con_tope_coleccion` desempata ahora por **menor índice de fila** (contrato compartido con
+  `web/src/motor.js`). Efecto medido: 0 de 600 casos golden cambian; en la verificación de
+  Exp 5a (6,868 perfiles de ajuste) solo cambia "solo similitud": hit@10 (G) 0.2788 → 0.2790
+  (1 perfil con empate exacto entre perfumes de vector idéntico). Ninguna cifra registrada de
+  los modelos elegidos cambia.
+- Los scripts de Exp 4, 5a, 5b y 6 fijan `excluir_coleccion_ancla=False`: se calcularon antes de
+  la regla de Exp 7, que quedó activa por defecto y les impedía reproducir sus propios números.
