@@ -398,7 +398,7 @@ PerfumeCrush/
 | Riesgo | Probabilidad | Mitigación |
 |---|---|---|
 | Python y JS divergen al cambiar el modelo | media | golden tests obligatorios antes de desplegar; hash de versión compartido |
-| 1.41 MB lento en móvil con mala red (8.1 s medidos hasta poder escribir con 4G lenta; auditoría 05) | media | autocompletar primero (137 KB); modelo en segundo plano; reducir con float16 solo si los golden siguen al 100 % |
+| 1.41 MB lento en móvil con mala red (antes 8.1 s hasta poder escribir con 4G lenta; con la carga en dos fases de la auditoría, G6: 2.0 s, con los resultados a ~8.7 s) | media | autocompletar primero (137 KB); modelo en segundo plano; reducir con float16 solo si los golden siguen al 100 % |
 | El conjunto derivado queda descargable por cualquiera | segura (es estático) | permitido por CC BY-NC-SA con atribución y misma licencia: nota de licencia en `manifest.json`, en el pie de página y en "Cómo funciona" |
 | `data/` no está en git, pero Vercel suele construir desde git | segura | decisión 2 (§10) |
 | Superar 100 GB/mes de transferencia | baja para un portafolio | caché larga en los artefactos (nombre con hash) |

@@ -55,21 +55,21 @@ export async function cargarCatalogo(base = "./public/data/") {
 }
 
 /**
- * Carga en dos fases. Las tres descargas empiezan a la vez y se devuelven dos promesas:
- * `catalogo` (se resuelve al llegar catalogo.json: ya se puede buscar) y `motor` (cuando
- * llegan también manifest.json y modelo.bin: ya se puede recomendar).
+ * Carga en dos fases y devuelve dos promesas: `catalogo` (al llegar catalogo.json: ya se
+ * puede buscar) y `motor` (al llegar también manifest.json y modelo.bin: ya se puede
+ * recomendar). El modelo se pide DESPUÉS del catálogo para no repartir el ancho de banda:
+ * medido con 4G lenta, en paralelo el buscador tardaba 2.5 s; en serie, ~1.5 s.
  * Ambas rechazan con ErrorCarga si algo falla.
  */
 export function cargarEnDosFases(base = "./public/data/") {
   const catalogo = cargarCatalogo(base);
-  const motor = Promise.all([
+  const motor = catalogo.then((cat) => Promise.all([
     descargar(base, "manifest.json", "json"),
     descargar(base, "modelo.bin", "binario"),
-    catalogo,
-  ]).then(([manifest, buffer, cat]) => {
+  ]).then(([manifest, buffer]) => {
     validarArtefactos(manifest, buffer, cat.datos);
     return new Motor(manifest, buffer, cat);
-  });
+  }));
   // Evita avisos de "promesa rechazada sin manejar": quien llama espera ambas y trata el error
   catalogo.catch(() => {});
   motor.catch(() => {});

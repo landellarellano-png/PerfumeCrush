@@ -17,13 +17,38 @@ paso de build. Reproduce **exactamente** la referencia Python
 
 ## Carga
 
+**Recomendado: en dos fases.** El buscador funciona con `catalogo.json`, que pesa unos 135 KB con
+brotli. `modelo.bin` pesa unos 1.3 MB y solo hace falta para recomendar. Se pide **después**
+del catálogo para no repartir el ancho de banda. Medido con 4G lenta (1.6 Mbps, 150 ms), el
+buscador queda listo a los ~2.0 s, frente a 8.1 s si se espera a todo.
+
 ```js
-import { cargarMotor } from "./src/motor.js";
-const motor = await cargarMotor("./public/data/");   // manifest.json, modelo.bin, catalogo.json
+import { cargarEnDosFases } from "./src/motor.js";
+const { catalogo, motor } = cargarEnDosFases("./public/data/");
+const cat = await catalogo;     // Catalogo: buscar(), generoSiHomonimo(), ficha()
+const m = await motor;          // Motor: parecidos(), cuestionario() (y lo mismo que Catalogo)
 ```
 
-`new Motor(manifest, arrayBuffer, catalogo)` hace lo mismo si ya tienes los tres archivos
-(es lo que usan los tests en Node).
+**Otras formas de cargar:**
+- `cargarCatalogo(base)`: solo el catálogo.
+- `cargarMotor(base)`: espera a todo.
+- `new Motor(manifest, arrayBuffer, catalogo)`: si ya tienes los archivos (lo usan los tests en
+  Node). `catalogo` puede ser un `Catalogo` o el JSON tal cual.
+
+**Errores:** cualquier fallo lanza `ErrorCarga`, con `archivo` (por ejemplo `"modelo.bin"`) y
+`motivo` (`"sin conexión"`, `"error 500 del servidor"`, `"archivo dañado o incompleto"`,
+`"archivo incompleto o de otra versión"`). En dos fases, si el modelo falla, el catálogo sigue
+sirviendo y solo rechaza `motor`.
+
+## `Catalogo` (fase 1, sin modelo)
+
+| Método | Qué hace |
+|---|---|
+| `buscar(texto, k = 10)` | Autocompletar (ver abajo) |
+| `generoSiHomonimo(id)` | `"femenino" \| "masculino" \| "unisex"` si hay otro perfume con la misma marca y nombre; si no, `null`. Sirve para distinguirlos en la interfaz (157 perfumes). |
+| `ficha(fila)`, `fila(id)` | Uso interno |
+
+El `Motor` expone también `buscar()` y `generoSiHomonimo()`, que delega en su catálogo.
 
 | Propiedad | Qué es |
 |---|---|
