@@ -119,16 +119,22 @@ manifest = {
     "etiqueta_temporada": {"pct_minimo": PCT_ETIQUETA_TEMPORADA,
                            "max_temporadas": MAX_TEMPORADAS_ETIQUETA},
     "atribucion": ("Datos: 'Fragrantica Perfumes: Ratings, Notes, Votes & More' (Kaggle, "
-                   "ledecanteur), de Fragrantica. CC BY-NC-SA 4.0. Datos derivados y filtrados; "
-                   "uso no comercial."),
+                   "ledecanteur, https://www.kaggle.com/datasets/ledecanteur/fragrantica-perfumes), "
+                   "de Fragrantica (https://www.fragrantica.com). Licencia CC BY-NC-SA 4.0 "
+                   "(https://creativecommons.org/licenses/by-nc-sa/4.0/). Datos derivados y filtrados; "
+                   "uso no comercial. Ver LICENCIA-DATOS.md."),
     "arrays": manifest_arrays,
 }
 
+# El catálogo basta para el autocompletar (la web lo carga antes que modelo.bin):
+# incluye los votos (orden de las sugerencias) y el género (distinguir homónimos)
 catalogo = {
     "id": [int(i) for i in ids],
     "nombre": df["name"].tolist(),
     "marca": df["brand"].tolist(),
     "anio": [None if np.isnan(y) else int(y) for y in df["year"]],
+    "people": [int(x) for x in arrays["people"]],
+    "genero": [int(x) for x in genero],
 }
 
 

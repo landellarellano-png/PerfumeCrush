@@ -1,7 +1,7 @@
 // Interacción de la página "parecidos a uno".
 // Todo texto que viene de los datos se inserta con textContent (nunca innerHTML).
 
-import { cargarMotor } from "./motor.js";
+import { cargarEnDosFases } from "./motor.js";
 import { etiquetas, frasesPorque, lineaMarca, tituloOtrasVersiones } from "./formato.js";
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +11,10 @@ const estado = $("estado-carga");
 
 const MIN_LETRAS = 2;
 const MAX_SUGERENCIAS = 8;
-let motor = null;
+let catalogo = null;     // fase 1: basta para buscar
+let motor = null;        // fase 2: hace falta para recomendar
+let motorListo = null;   // promesa de la fase 2
+let peticion = 0;        // la última petición de parecidos gana
 let opciones = [];       // fichas sugeridas ahora mismo
 let activa = -1;         // índice de la sugerencia resaltada con el teclado
 
@@ -24,24 +27,38 @@ function el(tag, clase, texto) {
 }
 
 // ------------------------------------------------------------- carga
+/** Dice qué archivo falló y cómo resolverlo (sin conexión, servidor o archivo dañado). */
+function mostrarErrorCarga(e) {
+  console.error(e);
+  const que = e.archivo ? `No se pudo descargar ${e.archivo} (${e.motivo}).` : "No se pudo cargar el catálogo.";
+  estado.textContent = `${que} Comprueba tu conexión y pulsa «Reintentar».`;
+  if (!catalogo) entrada.placeholder = "Catálogo no disponible";
+  $("caja-reintentar").hidden = false;
+}
+
+// Carga en dos fases: el buscador se habilita con catalogo.json (~0.1 MB) mientras
+// modelo.bin (~1.3 MB) sigue bajando; las recomendaciones esperan al modelo.
 async function iniciar() {
   const t0 = performance.now();
   $("caja-reintentar").hidden = true;
+  catalogo = null;
+  motor = null;
+  entrada.disabled = true;
   entrada.placeholder = "Cargando catálogo…";
   estado.textContent = "Cargando el catálogo de perfumes…";
+  const fases = cargarEnDosFases("public/data/");
+  motorListo = fases.motor.then((m) => {
+    motor = m;
+    console.info(`PerfumeCrush: modelo listo en ${Math.round(performance.now() - t0)} ms`, m.version);
+    return m;
+  });
   try {
-    motor = await cargarMotor("public/data/");
+    catalogo = await fases.catalogo;
   } catch (e) {
-    console.error(e);
-    // Decir qué falló y cómo resolverlo (sin conexión, servidor o archivo dañado)
-    const que = e.archivo ? `No se pudo descargar ${e.archivo} (${e.motivo}).` : "No se pudo cargar el catálogo.";
-    estado.textContent = `${que} Comprueba tu conexión y pulsa «Reintentar».`;
-    entrada.placeholder = "Catálogo no disponible";
-    $("caja-reintentar").hidden = false;
-    return;
+    return mostrarErrorCarga(e);
   }
-  const ms = Math.round(performance.now() - t0);
-  console.info(`PerfumeCrush: motor listo en ${ms} ms`, motor.version);
+  console.info(`PerfumeCrush: catálogo listo en ${Math.round(performance.now() - t0)} ms`);
+  motorListo.catch(mostrarErrorCarga);
   entrada.disabled = false;
   entrada.placeholder = "Ej.: Sauvage, La Vie Est Belle, Baccarat…";
   estado.textContent = "";
@@ -55,7 +72,7 @@ async function iniciar() {
 // ------------------------------------------------------ autocompletar
 function actualizarSugerencias() {
   const texto = entrada.value.trim();
-  opciones = texto.length >= MIN_LETRAS ? motor.buscar(texto, MAX_SUGERENCIAS) : [];
+  opciones = texto.length >= MIN_LETRAS ? catalogo.buscar(texto, MAX_SUGERENCIAS) : [];
   activa = -1;
   sugerencias.replaceChildren();
   if (texto.length < MIN_LETRAS) {
@@ -73,7 +90,7 @@ function actualizarSugerencias() {
     li.id = `sug-${i}`;
     li.setAttribute("role", "option");
     li.setAttribute("aria-selected", "false");
-    li.append(el("span", "s-nombre", f.nombre), el("span", "s-marca", lineaMarca(f, motor.generoSiHomonimo(f.id))));
+    li.append(el("span", "s-nombre", f.nombre), el("span", "s-marca", lineaMarca(f, catalogo.generoSiHomonimo(f.id))));
     li.addEventListener("mousedown", (ev) => { ev.preventDefault(); elegir(i); });
     sugerencias.append(li);
   });
@@ -127,7 +144,7 @@ function chips(r) {
 
 function tarjeta(r, { conBoton = true, referencia } = {}) {
   const li = el("li", "tarjeta");
-  li.append(el("p", "r-nombre", r.nombre), el("p", "r-marca", lineaMarca(r, motor.generoSiHomonimo(r.id))), chips(r));
+  li.append(el("p", "r-nombre", r.nombre), el("p", "r-marca", lineaMarca(r, catalogo.generoSiHomonimo(r.id))), chips(r));
   const frases = frasesPorque(r.coincidencias, referencia);
   if (frases.length) {
     const ul = el("ul", "porque");
@@ -147,7 +164,13 @@ function tarjeta(r, { conBoton = true, referencia } = {}) {
   return li;
 }
 
-function mostrarParecidos(id, { actualizarUrl = true } = {}) {
+async function mostrarParecidos(id, { actualizarUrl = true } = {}) {
+  const mia = ++peticion;
+  if (!motor) {
+    estado.textContent = "Preparando las recomendaciones…";
+    try { await motorListo; } catch { return; }  // el error ya se muestra con «Reintentar»
+    if (mia !== peticion) return;                  // mientras tanto se pidió otro perfume
+  }
   let res;
   try {
     res = motor.parecidos(id);
@@ -161,7 +184,7 @@ function mostrarParecidos(id, { actualizarUrl = true } = {}) {
   cajaRef.replaceChildren(
     el("p", "r-etiqueta", "Parecidos a"),
     el("p", "r-nombre", ref.nombre),
-    el("p", "r-marca", lineaMarca(ref, motor.generoSiHomonimo(ref.id))),
+    el("p", "r-marca", lineaMarca(ref, catalogo.generoSiHomonimo(ref.id))),
     chips(ref),
   );
 
