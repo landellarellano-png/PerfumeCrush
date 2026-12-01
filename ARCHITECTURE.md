@@ -437,7 +437,17 @@ PerfumeCrush/
 - Carga medida con `npm run start:lento` (10 Mbps simulados, emulando la cascada del navegador
   en Node): motor listo en ~1.26–1.28 s, por debajo del criterio de 2 s. La latencia de red
   no está modelada.
-- Falta: verificación visual en navegador (escritorio y móvil) y despliegue.
+- Verificado en navegador (2026-12-01, Edge headless por CDP, tras G1–G6): emulación móvil
+  375×812 y escritorio 1280, tema claro y oscuro; sin desbordamiento horizontal; flujo
+  escribir → sugerencias ("8 sugerencias" anunciado) → elegir con teclado → foco en la
+  referencia → "Ver parecidos a este" → "sin resultados" correcto; consola sin errores de la
+  página (solo un 404 de `/favicon.ico`).
+- Carga medida con la limitación de red del navegador (caché desactivada, mediana de 5):
+  | Red | Buscador usable | Resultados de `?id=` |
+  |---|---|---|
+  | 10 Mbps, 40 ms | 0.51 s | 1.72 s |
+  | 1.6 Mbps, 150 ms (4G lenta) | 1.60 s (antes de G6: 8.1 s) | 8.6 s |
+- Falta: despliegue en Vercel (Root Directory = `web`) y comprobación en un móvil real.
 
 | Fase | Qué | Terminado cuando |
 |---|---|---|
