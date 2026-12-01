@@ -104,13 +104,15 @@ parecidos del objetivo (sin contar al propio objetivo), media de 4 escenarios.
 
 ## Reproducir
 
-1. Descarga el dataset (ver abajo) y genera el catálogo filtrado en `data/perfumes_final.jsonl`
-   (criterios en la sección *Datos y licencia*).
+1. Descarga el dataset (ver abajo), guarda `perfumes.jsonl` en la raíz del repositorio y genera
+   el catálogo filtrado (`data/perfumes_final.jsonl`, 11,144 perfumes):
+   `uv run python scripts/crear_catalogo.py`
 2. Instala dependencias con [uv](https://docs.astral.sh/uv/): `uv sync`
 3. Ejecuta los scripts en orden:
 
 | Script | Qué hace |
 |---|---|
+| `scripts/crear_catalogo.py` | Catálogo filtrado desde el crudo de Kaggle |
 | `scripts/crear_split.py` | Partición desarrollo / prueba |
 | `scripts/exp00b_baselines_dev.py` | Líneas base en desarrollo |
 | `scripts/exp01_idf.py`, `exp01b_idf_sin_raros.py` | Acordes con IDF |
