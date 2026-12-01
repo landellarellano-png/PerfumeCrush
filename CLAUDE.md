@@ -1,8 +1,9 @@
-## FASE ACTUAL: Fases 2 y 3 de ARCHITECTURE.md completadas en local (sin desplegar)
-Fase 1: motor JS + 666 golden. Fase 2 ("parecidos a uno"): auditada y verificada en navegador.
-Fase 3 (cuestionario, `web/cuestionario.html`): implementada y verificada. Siguiente: Fase 4
-("Cómo funciona"). Ver ARCHITECTURE §11. Falta además:
-despliegue en Vercel (Root Directory = `web`) y prueba en un móvil real.
+## FASE ACTUAL: Fases 2, 3 y 4 de ARCHITECTURE.md completadas en local (sin desplegar)
+Fase 1: motor JS + 666 golden. Fase 2 ("parecidos a uno") y Fase 3 (cuestionario,
+`web/cuestionario.html`): verificadas en navegador. Fase 4 ("Cómo funciona",
+`web/como-funciona.html`): sus cifras se comprueban contra EXPERIMENTS.md en `npm test`; si
+cambia una cifra, cambiar las dos. Ver ARCHITECTURE §11. Falta: despliegue en Vercel
+(Root Directory = `web`), prueba en un móvil real y luego Fase 5 (evaluación humana, Exp 8).
 Modelos y pesos CERRADOS. Prueba (Exp 3) y validación (Exp 5b) CONSUMIDAS.
 
 ## Decisiones de arquitectura (confirmadas)

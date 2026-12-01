@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cómo funciona · PerfumeCrush</title>
+  <meta name="description" content="Cómo PerfumeCrush encuentra perfumes parecidos, qué tan bien funciona y qué no sabe hacer. Método, cifras y límites.">
+  <link rel="stylesheet" href="src/estilos.css">
+  <script type="module" src="src/como-funciona.js"></script>
+</head>
+<body>
+  <header class="cabecera">
+    <a class="logo" href="./">PerfumeCrush</a>
+    <p class="lema">Parecidos según notas y acordes</p>
+  </header>
+
+  <main class="contenido explicacion">
+    <h1>Cómo funciona</h1>
+    <p class="entrada">PerfumeCrush busca perfumes parecidos comparando cómo los describe la
+      comunidad de Fragrantica: sus <strong>acordes</strong> y sus <strong>notas</strong>.
+      No huele nada, compara descripciones. Por eso es un buen punto de partida, pero
+      no un veredicto: huele siempre antes de comprar.</p>
+
+    <!-- Pestañas: sin JavaScript se ven las dos partes una tras otra -->
+    <div class="pestanas" role="tablist" aria-label="Nivel de detalle" hidden>
+      <button type="button" role="tab" id="pestana-general" aria-controls="general" aria-selected="true">En pocas palabras</button>
+      <button type="button" role="tab" id="pestana-tecnico" aria-controls="tecnico" aria-selected="false" tabindex="-1">Detalle técnico</button>
+    </div>
+
+    <!-- ============================================================ GENERAL -->
+    <section id="general" class="panel" role="tabpanel" aria-labelledby="pestana-general">
+      <h2 class="titulo-panel">En pocas palabras</h2>
+
+      <h3>¿Cómo sabe que dos perfumes se parecen?</h3>
+      <p>Cada perfume tiene dos listas, votadas por la comunidad:</p>
+      <ul>
+        <li><strong>Acordes:</strong> los grandes rasgos, como amaderado, vainilla o cítrico.</li>
+        <li><strong>Notas:</strong> los ingredientes que se perciben, como bergamota, pachulí o praliné.</li>
+      </ul>
+      <p>Dos perfumes se parecen más cuantos más rasgos comparten y cuanto más destacan esos
+        rasgos en los dos. Además, <strong>lo raro cuenta más</strong>: compartir tuberosa o
+        praliné dice mucho más que compartir “amaderado”, que tienen miles de perfumes.</p>
+
+      <figure class="ejemplo" aria-labelledby="ejemplo-titulo">
+        <figcaption id="ejemplo-titulo">Un ejemplo real</figcaption>
+        <p class="ejemplo-par"><span class="ejemplo-perfume">La Vie Est Belle <span class="ejemplo-marca">Lancôme</span></span>
+          <span class="ejemplo-flecha" aria-hidden="true">→</span>
+          <span class="ejemplo-perfume">Queen of Life <span class="ejemplo-marca">La Rive</span></span></p>
+        <dl>
+          <dt>Acordes en común</dt>
+          <dd>7 de los 8 principales: dulce, vainilla, pachulí, afrutado, floral blanco…</dd>
+          <dt>Notas en común</dt>
+          <dd>Todas: praliné, vainilla, grosella negra, pachulí, haba tonka…</dd>
+        </dl>
+        <p class="nota">Comparten dos notas poco comunes (praliné y grosella negra), y por eso
+          aparece entre los primeros parecidos.</p>
+      </figure>
+
+      <h3>¿Y el cuestionario?</h3>
+      <ol class="pasos">
+        <li><strong>Junta lo que te gusta.</strong> Cada familia que eliges se traduce a sus
+          acordes típicos. Los perfumes que te encantan se suman tal cual y pesan mucho más.</li>
+        <li><strong>Descarta lo que no va:</strong> el género que no buscas y los perfumes donde
+          domina una familia que prefieres evitar.</li>
+        <li><strong>Da un pequeño empujón</strong> a los que encajan con la temporada, el momento
+          y la intensidad que elegiste, y a los mejor valorados.</li>
+        <li><strong>Reparte los resultados</strong> en <em>Populares</em> y <em>Fuera del radar</em>
+          (menos votados, no peores), con un máximo de dos de la misma línea.</li>
+      </ol>
+
+      <h3 id="que-tan-bien">¿Qué tan bien funciona?</h3>
+      <p>En Fragrantica la gente vota qué perfumes le <em>recuerdan a</em> otro. Usamos esos votos
+        como respuesta correcta y comprobamos si la web los encuentra entre sus 10 parecidos.</p>
+
+      <div class="cifras">
+        <div class="cifra">
+          <p class="cifra-valor" data-exp="7b" data-valor="0.48">Casi la mitad</p>
+          <p class="cifra-texto">de los perfumes tiene entre sus 10 parecidos al menos uno que la
+            comunidad votó como <em>me recuerda a</em>.</p>
+        </div>
+        <div class="cifra">
+          <p class="cifra-valor" data-exp="7b" data-valor="0.18">1 de cada 5</p>
+          <p class="cifra-texto">de todos los <em>me recuerda a</em> votados aparece entre los 10 parecidos.</p>
+        </div>
+      </div>
+
+      <p>Para tener una referencia, en una prueba final con perfumes que no se usaron para
+        diseñarla, contamos cuántos de cada 100 parecidos votados encontraba cada forma de recomendar:</p>
+      <ul class="comparacion">
+        <li><span class="comp-cuanto" data-exp="3" data-valor="0.183">18</span>
+          <span>PerfumeCrush</span></li>
+        <li><span class="comp-cuanto" data-exp="3" data-valor="0.135">14</span>
+          <span>Las sugerencias de Fragrantica basadas en lo que hace la gente
+            (<em>a quienes les gustó esto también les gustó…</em>)</span></li>
+        <li><span class="comp-cuanto" data-exp="3" data-valor="0.012">1</span>
+          <span>Recomendar siempre lo más popular</span></li>
+      </ul>
+      <p>PerfumeCrush encuentra más parecidos que las sugerencias de Fragrantica sin usar datos
+        de lo que hace la gente, así que también funciona con perfumes recién salidos.</p>
+      <p class="nota">¿Parece poco? Muchos parecidos reales nunca llegaron a votarse, y aquí cuentan
+        como fallos. Las cifras miden qué tanto coincide la web con la comunidad, no si te va a
+        gustar.</p>
+
+      <p><strong>En el cuestionario, dar un perfume que te guste lo cambia todo:</strong> con uno
+        encuentra unos <span data-exp="7" data-valor="0.13">13</span> de cada 100 parecidos;
+        solo con familias, entre <span data-exp="5b" data-valor="0.009">1</span> y
+        <span data-exp="5b" data-valor="0.027">3</span>. Por eso te avisamos cuando no das ninguno.</p>
+
+      <h3 id="limites">Lo que no sabe hacer</h3>
+      <ul class="limites">
+        <li><strong>No huele.</strong> Dos perfumes descritos igual pueden oler distinto por la
+          calidad de sus ingredientes, su concentración o cómo cambian en la piel.</li>
+        <li><strong>Aún no se ha probado con personas.</strong> El cuestionario se evaluó con
+          respuestas simuladas: mide si es coherente, no si las sugerencias te gustan.</li>
+        <li><strong>Sin un perfume de referencia acierta poco.</strong> Con solo familias y
+          respuestas imprecisas, no supera a recomendar lo más popular.</li>
+        <li><strong>Funciona mejor con perfumes conocidos.</strong> Más de la mitad de los
+          <em>me recuerda a</em> son de perfumes muy votados, así que las cifras valen sobre
+          todo para ellos.</li>
+        <li><strong>No está todo.</strong> Solo hay perfumes con bastantes votos en Fragrantica
+          (500 o más; 200 si son de 2020 o después). <em>Fuera del radar</em> significa “menos
+          votados dentro de los conocidos”, no perfumería de nicho.</li>
+      </ul>
+      <p><a href="#tecnico" class="enlace-suelto ir-tecnico">Ver el detalle técnico</a></p>
+    </section>
+
+    <!-- ============================================================ TÉCNICO -->
+    <section id="tecnico" class="panel tecnico" role="tabpanel" aria-labelledby="pestana-tecnico">
+      <h2 class="titulo-panel">Detalle técnico</h2>
+      <p>Para quien quiera revisar el método. Todo el detalle (predicciones previas, resultados
+        y conclusiones de cada experimento, también los fallidos) está en
+        <code>EXPERIMENTS.md</code> y <code>README.md</code> del repositorio.</p>
+
+      <h3>Modelo: “parecidos a uno”</h3>
+      <p>Cada perfume es un vector con dos bloques, normalizados por separado y con el mismo peso:</p>
+      <ul>
+        <li><strong>Acordes</strong> (70): <code>strength/100 × IDF</code>.</li>
+        <li><strong>Notas</strong> (1,125): <code>weight/100 × IDF</code>.</li>
+      </ul>
+      <p>La similitud es el coseno entre vectores. Se excluye la colección del perfume consultado
+        (sus EDP, intensos, flankers…), que se muestra aparte, y hay un máximo de 2 resultados
+        por colección. El catálogo tiene 11,144 perfumes.</p>
+
+      <h3>Modelo: cuestionario</h3>
+      <p>Construye un vector de usuario en el mismo espacio: cada familia se representa por su
+        “perfume típico” (sus acordes característicos) y se suman los perfumes ancla. Puntúa:</p>
+      <pre><code>score = similitud + <span data-exp="5b" data-valor="0.3">0.3</span>·contexto − <span data-exp="5b" data-valor="0.25">0.25</span>·rechazo + <span data-exp="5b" data-valor="0.1">0.1</span>·calidad</code></pre>
+      <p>Filtros duros: género, acordes de familias rechazadas con <code>strength ≥ 50</code> y la
+        colección completa de cada ancla. Máximo 2 por colección. Las secciones salen del mismo
+        ranking por tercil de votos: <em>Populares</em> = tercio alto, <em>Fuera del radar</em> =
+        tercio bajo.</p>
+
+      <h3>Evaluación</h3>
+      <ul>
+        <li><strong>Verdad de campo:</strong> votos <em>me recuerda a</em> de Fragrantica con más
+          votos a favor que en contra, ≥ 20 votos y perfume dentro del catálogo. Se evalúan los
+          perfumes con ≥ 3 parecidos (3,504).</li>
+        <li><strong>Particiones fijas</strong> (semilla 42): desarrollo 70 % / prueba 30 %. Las
+          decisiones se tomaron en desarrollo; prueba se usó una sola vez, con el código congelado
+          en un commit previo.</li>
+        <li><strong>Métricas:</strong> <em>hit rate@10</em> = fracción de perfumes con al menos un
+          parecido en el top 10; <em>recall@10</em> = fracción de sus parecidos que están en el top 10.</li>
+        <li><strong>Bootstrap pareado</strong> (1,000 remuestreos de perfumes) para decidir si una
+          diferencia es real.</li>
+      </ul>
+
+      <div class="tabla-scroll" tabindex="0" role="region" aria-labelledby="tabla-prueba">
+        <table>
+          <caption id="tabla-prueba">“Parecidos a uno” en prueba (1,051 perfumes, una sola vez; Exp 3)</caption>
+          <thead><tr><th scope="col">Modelo</th><th scope="col">hit rate@10</th><th scope="col">recall@10</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Popularidad</th><td data-exp="3" data-valor="0.050">0.050</td><td data-exp="3" data-valor="0.012">0.012</td></tr>
+            <tr><th scope="row"><em>also_liked</em> (Fragrantica, colaborativo)</th><td data-exp="3" data-valor="0.486">0.486</td><td data-exp="3" data-valor="0.135">0.135</td></tr>
+            <tr><th scope="row">Acordes (coseno)</th><td data-exp="3" data-valor="0.419">0.419</td><td data-exp="3" data-valor="0.139">0.139</td></tr>
+            <tr><th scope="row">Acordes con IDF</th><td data-exp="3" data-valor="0.429">0.429</td><td data-exp="3" data-valor="0.139">0.139</td></tr>
+            <tr class="destacada"><th scope="row">Acordes + notas (final)</th><td data-exp="3" data-valor="0.502">0.502</td><td data-exp="3" data-valor="0.183">0.183</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Frente a solo acordes: +<span data-exp="3" data-valor="0.084">8.4</span> pp de hit rate y
+          +<span data-exp="3" data-valor="0.044">4.4</span> pp de recall (IC 95 % por encima de 0).</li>
+        <li>Frente a <em>also_liked</em>: empate en hit rate (IC incluye 0) y
+          +<span data-exp="3" data-valor="0.048">4.8</span> pp de recall, sin datos de comportamiento.</li>
+        <li>La mejora de las notas no viene de encontrar perfumes de la misma marca: sin ellos, la
+          ganancia es prácticamente igual (Exp 2b).</li>
+      </ul>
+
+      <p><strong>Con la regla de colecciones de la web.</strong> La tabla anterior es del modelo sin
+        reglas. La web excluye la colección consultada, y el
+        <span data-exp="7b" data-valor="13.6">13.6</span> % de los <em>me recuerda a</em> son de la
+        propia línea. Sin contarlos, en desarrollo: hit rate
+        <span data-exp="7b" data-valor="0.4792">0.479</span> y recall
+        <span data-exp="7b" data-valor="0.1788">0.179</span>, igual que sin la regla
+        (Exp 7b). Estas son las cifras de “En pocas palabras”.</p>
+
+      <div class="tabla-scroll" tabindex="0" role="region" aria-labelledby="tabla-cuestionario">
+        <table>
+          <caption id="tabla-cuestionario">Cuestionario con perfiles simulados, validación (736 perfiles; Exp 5b)</caption>
+          <thead><tr><th scope="col">Sistema</th><th scope="col">recall@10 de parecidos</th><th scope="col">hit@10</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Popularidad (género)</th><td data-exp="5b" data-valor="0.013">0.013</td><td data-exp="5b" data-valor="0.063">0.063</td></tr>
+            <tr><th scope="row">Solo similitud</th><td data-exp="5b" data-valor="0.082">0.082</td><td data-exp="5b" data-valor="0.272">0.272</td></tr>
+            <tr class="destacada"><th scope="row">Cuestionario (pesos ajustados)</th><td data-exp="5b" data-valor="0.088">0.088</td><td data-exp="5b" data-valor="0.321">0.321</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Perfiles simulados a partir de un perfume objetivo: con ancla o solo con familias, con y
+        sin un error en las respuestas (media de 4 escenarios). El cuestionario respeta sus
+        reglas siempre: nunca recomienda un acorde rechazado prominente ni el género excluido
+        (popularidad lo hace en el 26–27 % de los casos). Con la exclusión de la colección del
+        ancla, la cifra comparable con ancla es ~<span data-exp="7" data-valor="0.13">0.13</span>
+        de recall (Exp 7).</p>
+
+      <h3>Lo que no se replicó</h3>
+      <p>La mejora aislada de IDF (+0.69 pp de recall en desarrollo) no apareció en prueba
+        (<span data-exp="3" data-valor="0.1385">0.1385</span> frente a
+        <span data-exp="3" data-valor="0.1391">0.1391</span>). Se mantiene porque forma parte del
+        modelo final validado, pero su aporte por separado no está demostrado. La partición de prueba
+        ya está consumida: futuras mejoras necesitan datos o particiones nuevas.</p>
+
+      <h3>Reproducibilidad</h3>
+      <p>El motor corre en tu navegador (JavaScript, sin servidor) y da exactamente los mismos
+        resultados que la implementación de referencia en Python: lo comprueban 666 casos de prueba
+        en cada cambio. Los archivos de datos llevan la versión del modelo con la que se generaron.</p>
+
+      <h3 id="datos-licencia">Datos y licencia</h3>
+      <p>Datos: «Fragrantica Perfumes: Ratings, Notes, Votes &amp; More»
+        (<a href="https://www.kaggle.com/datasets/ledecanteur/fragrantica-perfumes" rel="noopener">Kaggle, ledecanteur</a>),
+        con datos de <a href="https://www.fragrantica.com" rel="noopener">Fragrantica</a>, bajo licencia
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+      <p>Cambios: se filtró el catálogo (≥ 500 votos, o ≥ 200 desde 2020, y con acordes); solo se
+        conservan id, nombre, marca y año, y se calcularon vectores ponderados y campos agregados
+        (temporada, momento, intensidad, popularidad). No se incluyen descripciones, imágenes ni
+        textos de Fragrantica.</p>
+      <p>Los datos derivados (<code>public/data/</code>) se pueden descargar y se distribuyen bajo la
+        misma licencia CC BY-NC-SA 4.0. El código es MIT. Proyecto personal y no comercial, sin
+        afiliación con Fragrantica ni con Kaggle.</p>
+    </section>
+
+    <p class="alternativa"><a href="./" class="enlace-suelto">Buscar parecidos a un perfume</a></p>
+  </main>
+
+  <footer class="pie">
+    <p id="atribucion">
+      Datos: «Fragrantica Perfumes: Ratings, Notes, Votes &amp; More»
+      (<a href="https://www.kaggle.com/datasets/ledecanteur/fragrantica-perfumes" rel="noopener">Kaggle, ledecanteur</a>),
+      con datos de <a href="https://www.fragrantica.com" rel="noopener">Fragrantica</a>.
+      Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="noopener">CC BY-NC-SA 4.0</a>;
+      datos filtrados y transformados.
+    </p>
+    <p><a href="como-funciona.html" aria-current="page">Cómo funciona: método, cifras y límites</a></p>
+    <p>Proyecto personal y no comercial, sin afiliación con Fragrantica ni con Kaggle.
+      Código bajo licencia MIT.</p>
+  </footer>
+</body>
+</html>

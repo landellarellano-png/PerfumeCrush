@@ -1,4 +1,4 @@
-# Solo se publica lo que necesita el navegador: index.html, src/*.js|css, public/data/
+# Solo se publica lo que necesita el navegador: las páginas .html, src/*.js|css, public/data/
 tests/
 package.json
 servidor-local.mjs

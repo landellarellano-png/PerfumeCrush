@@ -11,6 +11,9 @@ Dos funciones:
 
 Todo se evalúa de forma medible contra los votos "me recuerda a" de la comunidad de
 Fragrantica. Detalle de cada experimento en [EXPERIMENTS.md](EXPERIMENTS.md).
+La web explica el método, las cifras y los límites para público general en
+**"Cómo funciona"** (`web/como-funciona.html`, con una pestaña de detalle técnico).
+<!-- Al desplegar: sustituir por el enlace público a /como-funciona.html -->
 
 ## Modelo
 

@@ -223,6 +223,74 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
 .seccion h3 { font-size: 1.1rem; margin: 1.75rem 0 .15rem; }
 #titulo-resultados:focus { outline: none; }
 
+/* ------------------------------------------------------ cómo funciona */
+.explicacion h3 { font-size: 1.1rem; margin: 2rem 0 .35rem; }
+.explicacion ul, .explicacion ol { padding-left: 1.25rem; }
+.explicacion li { margin: .3rem 0; }
+.entrada { font-size: 1.08rem; }
+
+.pestanas {
+  display: flex; gap: .25rem; margin: 1.5rem 0 0;
+  border-bottom: 2px solid var(--borde);
+  position: sticky; top: 0; background: var(--fondo); z-index: 1;
+}
+.pestanas[hidden] { display: none; }
+.pestanas [role="tab"] {
+  font: inherit; font-weight: 600; color: var(--suave); cursor: pointer;
+  min-height: 44px; padding: .55rem 1rem; margin-bottom: -2px;
+  background: none; border: 0; border-bottom: 3px solid transparent;
+}
+.pestanas [role="tab"][aria-selected="true"] { color: var(--texto); border-bottom-color: var(--acento); }
+.pestanas [role="tab"]:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; border-radius: 6px; }
+.panel:focus { outline: none; }
+.panel:focus-visible { outline: 3px solid var(--acento); outline-offset: 6px; border-radius: 4px; }
+.con-pestanas .titulo-panel {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.panel + .panel { margin-top: 2.5rem; }
+.con-pestanas .panel + .panel { margin-top: 0; }
+
+.ejemplo {
+  margin: 1.25rem 0; padding: 1rem 1.1rem;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+}
+.ejemplo figcaption { font-size: .85rem; font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
+.ejemplo-par { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; margin: .4rem 0 .75rem; font-weight: 700; font-size: 1.1rem; }
+.ejemplo-marca { display: block; font-weight: 400; font-size: .9rem; color: var(--suave); }
+.ejemplo-flecha { color: var(--acento); }
+.ejemplo dl { margin: 0; }
+.ejemplo dt { font-weight: 600; margin-top: .4rem; }
+.ejemplo dd { margin: 0; }
+
+.pasos li::marker { color: var(--acento); font-weight: 700; }
+
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; margin: 1rem 0; }
+.cifra { padding: 1rem 1.1rem; border-radius: var(--radio); background: var(--acento-claro); }
+.cifra p { margin: 0; }
+.cifra-valor { font-size: 1.5rem; font-weight: 700; color: var(--acento); line-height: 1.2; }
+.cifra-texto { margin-top: .25rem !important; }
+
+.comparacion { list-style: none; padding: 0 !important; margin: .75rem 0; display: grid; gap: .4rem; }
+.comparacion li { display: flex; align-items: baseline; gap: .75rem; margin: 0; }
+.comp-cuanto { flex: none; min-width: 2.5rem; text-align: right; font-weight: 700; font-size: 1.25rem; color: var(--acento); font-variant-numeric: tabular-nums; }
+.comparacion li:first-child span:last-child { font-weight: 600; }
+
+.limites li::marker { color: var(--aviso); }
+
+.tecnico code, .tecnico pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .9em; }
+.tecnico pre { background: var(--superficie); border: 1px solid var(--borde); border-radius: 10px; padding: .75rem 1rem; overflow-x: auto; white-space: pre-wrap; }
+.tabla-scroll { overflow-x: auto; margin: 1rem 0; }
+.tabla-scroll:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--superficie); }
+caption { text-align: left; font-weight: 600; padding: 0 0 .4rem; }
+th, td { padding: .45rem .6rem; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: top; }
+td { font-variant-numeric: tabular-nums; text-align: right; }
+thead th { color: var(--suave); font-weight: 600; }
+thead th + th { text-align: right; }
+tbody th { font-weight: 400; }
+tr.destacada th, tr.destacada td { font-weight: 700; }
+
 /* --------------------------------------------------------------- pie */
 .pie {
   margin-top: 3rem; padding-top: 1rem; padding-bottom: 2rem;

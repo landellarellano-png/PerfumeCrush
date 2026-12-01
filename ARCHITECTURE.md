@@ -462,6 +462,18 @@ PerfumeCrush/
   oscuro: validación, límite de 3 familias, anclas, foco, áreas táctiles >= 44 px y
   consola sin errores.
 
+**Estado (2026-12-01): Fase 4 completada en local.**
+- `web/como-funciona.html` + `src/como-funciona.js`: pestañas "En pocas palabras" (público
+  general: ejemplo real, cifras en "de cada 100", límites) y "Detalle técnico" (modelo,
+  fórmula, tablas Exp 3 / 7b / 5b / 7, lo que no se replicó, licencia). Sin JS se ven las dos.
+- Cada cifra lleva `data-exp`/`data-valor`; `tests/como-funciona.test.mjs` comprueba que está
+  en su sección de EXPERIMENTS.md, que el número visible le corresponde y que el ejemplo
+  (La Vie Est Belle → Queen of Life) es lo que da el motor. Enlazada desde el pie de todas las
+  páginas y desde la nota de resultados. El README la menciona; el enlace público, al desplegar.
+- Antes, ajustes del cuestionario: "porqué" con notas características sin ancla
+  (`motor.notasCaracteristicas`) y "familias a evitar" plegada.
+- `npm test`: 38/38. Verificado en Edge (CDP), móvil y escritorio, claro y oscuro.
+
 | Fase | Qué | Terminado cuando |
 |---|---|---|
 | 0 | Este documento | Confirmas las 4 decisiones de §10 |
