@@ -500,3 +500,64 @@ hit@10 (G) −0.0026 [−0.0061, +0.0007] (sin diferencia).
   podrían rendir más (no se probaron: la rejilla se fijó antes).
 - Elegido entre 36 opciones mirando ajuste → 0.0797 es optimista; el número honesto
   saldrá de validación.
+
+---
+
+## Exp 5b — Cuestionario en validación (una sola vez) (2026-11-30)
+
+**Qué cambió:** evaluación única sobre la parte de **validación** (736 perfumes) con los pesos
+congelados de Exp 5a. Script: `scripts/exp05_validacion.py`. Protocolo como Exp 3:
+1. Verificado en ajuste: reproduce exactamente Exp 5a (0.0765 / 0.3342 iniciales,
+   0.0797 / 0.3315 ajustados).
+2. Congelado en commit `453e946` antes de ejecutarlo en validación.
+3. Una ejecución; salida en `data/resultados/exp05_validacion.txt`.
+
+Sistemas: popularidad (género), solo similitud (λ = 0), pesos iniciales y
+**pesos ajustados (λ_ctx = 0.3, λ_rej = 0.25, λ_q = 0.1)**.
+
+### Resultados (validación, 736 perfiles por condición; 0 omitidos)
+
+Criterio = recall@10 de relevantes sin t, media de las 4 condiciones:
+
+| Sistema | criterio | hit@10 (G) |
+|---|---|---|
+| Popularidad (género) | 0.0132 | 0.0632 |
+| Solo similitud | 0.0816 | 0.2724 |
+| Pesos iniciales | 0.0822 | 0.3173 |
+| **Pesos ajustados** | **0.0876** | **0.3213** |
+
+Por escenario (recall@10 rel sin t):
+
+| Esc. | Ruido | Popularidad | Solo similitud | Iniciales | **Ajustados** |
+|---|---|---|---|---|---|
+| A | 0 | 0.015 | 0.019 | 0.026 | **0.027** |
+| A | 1 | **0.015** | 0.005 | 0.010 | 0.009 |
+| B | 0 | 0.011 | **0.162** | 0.152 | **0.162** |
+| B | 1 | 0.012 | 0.140 | 0.141 | **0.151** |
+
+Cumplimiento: 0 % de acordes rechazados ≥ 50 y 0 % de género excluido en los tres sistemas
+del cuestionario (popularidad: 26–27 % con un acorde rechazado).
+
+### Bootstrap pareado: ajustados − otros (unidad = perfume t)
+
+| Contra | Δ criterio [IC 95 %] | Δ hit@10 (G) [IC 95 %] |
+|---|---|---|
+| Pesos iniciales | **+0.0054 [+0.0034, +0.0076]** | +0.0041 [−0.0007, +0.0095] |
+| Solo similitud | **+0.0060 [+0.0018, +0.0102]** | +0.0489 [+0.0384, +0.0601] |
+| Popularidad | +0.0743 [+0.0662, +0.0830] | +0.2582 [+0.2330, +0.2816] |
+
+### Conclusión
+
+- **La mejora de la rejilla se replica en validación:** +0.0054 sobre los iniciales
+  (+6.6 % relativo), incluso algo mayor que en ajuste (+0.0032). Los pesos ajustados quedan
+  como **pesos finales del cuestionario**.
+- **Por qué:** con λ_rej = 0.5 la penalización suave perjudicaba a parecidos legítimos
+  (en B0 los iniciales quedaban por debajo de solo similitud: 0.152 vs 0.162). Con 0.25 se
+  recupera, y el contexto y la calidad suman algo encima.
+- **Debilidad que persiste:** solo cuestionario con respuestas imprecisas (A1) no supera a
+  popularidad (recall sin t 0.009 vs 0.015; hit 0.056 vs 0.075). Las familias son una
+  descripción demasiado gruesa cuando el usuario se equivoca en una.
+- **Implicación para la web:** pedir al menos un perfume que guste es lo que más valor aporta
+  (B: ~0.15–0.16 de recall de parecidos frente a ~0.01–0.03 sin ancla).
+- La validación queda consumida para el cuestionario; los valores absolutos aquí son algo
+  más altos que en ajuste (muestra más fácil), no un efecto del ajuste.
