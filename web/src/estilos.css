@@ -13,6 +13,7 @@
   --aviso: #7a5a12;
   --aviso-claro: #f7efd9;
   --radio: 12px;
+  --borde-control: #857771;  /* bordes de controles: >= 3:1 (WCAG 1.4.11) */
   color-scheme: light dark;
 }
 
@@ -27,6 +28,7 @@
     --acento-claro: #3a2a2f;
     --radar: #8cc5cb;
     --radar-claro: #23383a;
+    --borde-control: #857873;
     --aviso: #e7c76f;
     --aviso-claro: #3a3322;
   }
@@ -73,7 +75,7 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
   font: inherit;
   font-size: 1.1rem;
   padding: .9rem 1rem;
-  border: 2px solid var(--borde);
+  border: 2px solid var(--borde-control);
   border-radius: var(--radio);
   background: var(--superficie);
   color: var(--texto);
@@ -107,7 +109,8 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
 /* --------------------------------------------------------- resultados */
 .referencia {
   margin-top: 2rem; padding: 1rem;
-  background: var(--acento-claro); border-radius: var(--radio);
+  background: var(--superficie); border-radius: var(--radio);
+  border: 1px solid var(--borde); border-left: 4px solid var(--acento);
 }
 .referencia .r-etiqueta { font-size: .85rem; color: var(--suave); margin: 0; }
 .referencia .r-nombre { font-size: 1.3rem; }
@@ -135,13 +138,13 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
 .chip-aviso { background: var(--aviso-claro); color: var(--aviso); border-color: transparent; }
 
 .ver-parecidos {
-  margin-top: .6rem; font: inherit; font-size: .9rem;
-  background: none; border: none; padding: .3rem 0; color: var(--acento);
+  margin: .25rem 0 -.5rem -.25rem; min-height: 44px; font: inherit; font-size: .9rem;
+  background: none; border: none; padding: .6rem .25rem; color: var(--acento);
   cursor: pointer; text-decoration: underline;
 }
 
 .otras { margin: 1.5rem 0 2rem; }
-.otras summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+.otras summary { cursor: pointer; font-weight: 600; padding: .65rem 0; min-height: 44px; }
 .compacta .tarjeta { padding: .6rem .9rem; }
 
 /* --------------------------------------------------------------- pie */
