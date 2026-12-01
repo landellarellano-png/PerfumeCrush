@@ -1,4 +1,4 @@
-/* PerfumeCrush — estilos de la página "parecidos a uno". Sin frameworks. */
+/* PerfumeCrush — estilos de "parecidos a uno" y del cuestionario. Sin frameworks. */
 
 :root {
   --fondo: #faf7f4;
@@ -70,7 +70,7 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
 /* ---------------------------------------------------------- buscador */
 .combo { position: relative; margin-top: .75rem; }
 
-#busqueda {
+#busqueda, .campo-busqueda {
   width: 100%;
   font: inherit;
   font-size: 1.1rem;
@@ -80,8 +80,8 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
   background: var(--superficie);
   color: var(--texto);
 }
-#busqueda:focus { outline: none; border-color: var(--acento); }
-#busqueda:disabled { opacity: .7; }
+#busqueda:focus, .campo-busqueda:focus { outline: none; border-color: var(--acento); }
+#busqueda:disabled, .campo-busqueda:disabled { opacity: .7; }
 
 .sugerencias {
   position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px);
@@ -137,7 +137,7 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
 .chip-aviso { background: var(--aviso-claro); color: var(--aviso); border-color: transparent; }
 
 .ver-parecidos {
-  margin: .25rem 0 -.5rem -.25rem; min-height: 44px; font: inherit; font-size: .9rem;
+  display: inline-block; margin: .25rem 0 -.5rem -.25rem; min-height: 44px; font: inherit; font-size: .9rem;
   background: none; border: none; padding: .6rem .25rem; color: var(--acento);
   cursor: pointer; text-decoration: underline;
 }
@@ -145,6 +145,68 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
 .otras { margin: 1.5rem 0 2rem; }
 .otras summary { cursor: pointer; font-weight: 600; padding: .65rem 0; min-height: 44px; }
 .compacta .tarjeta { padding: .6rem .9rem; }
+
+.afinar, .enlace-suelto { display: inline-block; margin-top: .5rem; padding: .6rem 0; min-height: 44px; font-size: .95rem; }
+
+/* -------------------------------------------------------- cuestionario */
+.pregunta {
+  margin: 1.5rem 0 0; padding: 1rem;
+  border: 1px solid var(--borde); border-radius: var(--radio);
+  background: var(--superficie);
+}
+.pregunta legend { font-weight: 700; font-size: 1.05rem; padding: 0 .35rem; }
+.opcional { font-weight: 400; color: var(--suave); font-size: .9rem; }
+.pregunta > .nota:empty { display: none; }
+
+.opciones { display: grid; gap: .4rem; margin-top: .5rem; }
+.opciones.familias { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.opciones.en-linea { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+
+.opcion {
+  display: flex; align-items: flex-start; gap: .6rem;
+  min-height: 44px; padding: .55rem .7rem;
+  border: 1px solid var(--borde-control); border-radius: 10px;
+  cursor: pointer; background: var(--fondo);
+}
+.opcion input { margin: .2rem 0 0; width: 1.15rem; height: 1.15rem; accent-color: var(--acento); flex: none; }
+.opcion:has(input:checked) { border-color: var(--acento); background: var(--acento-claro); }
+.opcion:has(input:focus-visible) { outline: 3px solid var(--acento); outline-offset: 2px; }
+.opcion-texto { display: flex; flex-direction: column; }
+.opcion-ayuda { color: var(--suave); font-size: .85rem; }
+.opcion.desactivada { opacity: .55; cursor: not-allowed; }
+
+.anclas { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .4rem; }
+.ancla {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding: .4rem .4rem .4rem .8rem; border-radius: 10px;
+  background: var(--acento-claro); border-left: 4px solid var(--acento);
+}
+.ancla-texto { display: flex; flex-direction: column; }
+.ancla .s-nombre { font-weight: 600; }
+.ancla .s-marca { color: var(--suave); font-size: .9rem; }
+.quitar {
+  font: inherit; font-size: .9rem; min-height: 44px; padding: .4rem .8rem;
+  background: none; border: none; color: var(--acento); text-decoration: underline; cursor: pointer;
+}
+
+.errores {
+  margin-top: 1.25rem; padding: .75rem 1rem; border-radius: var(--radio);
+  background: var(--aviso-claro); color: var(--aviso); border-left: 4px solid var(--aviso);
+}
+.errores p { margin: 0; }
+.errores p + p { margin-top: .3rem; }
+
+.boton-principal {
+  display: block; width: 100%; margin-top: 1.5rem; font-size: 1.1rem; font-weight: 600;
+  background: var(--acento); color: var(--superficie);
+}
+
+.aviso {
+  padding: .75rem 1rem; border-radius: var(--radio);
+  background: var(--aviso-claro); color: var(--aviso);
+}
+.seccion h3 { font-size: 1.1rem; margin: 1.75rem 0 .15rem; }
+#titulo-resultados:focus { outline: none; }
 
 /* --------------------------------------------------------------- pie */
 .pie {

@@ -1,6 +1,7 @@
-## FASE ACTUAL: Fase 2 de ARCHITECTURE.md (página "parecidos a uno")
-Fase 1 completada (motor JS + 666 golden). Fase 2 completada en local, auditada y verificada en navegador
-(`reports/auditoria/RESUMEN.md`, G1–G6 aplicados; ARCHITECTURE §11). Falta:
+## FASE ACTUAL: Fases 2 y 3 de ARCHITECTURE.md completadas en local (sin desplegar)
+Fase 1: motor JS + 666 golden. Fase 2 ("parecidos a uno"): auditada y verificada en navegador.
+Fase 3 (cuestionario, `web/cuestionario.html`): implementada y verificada. Siguiente: Fase 4
+("Cómo funciona"). Ver ARCHITECTURE §11. Falta además:
 despliegue en Vercel (Root Directory = `web`) y prueba en un móvil real.
 Modelos y pesos CERRADOS. Prueba (Exp 3) y validación (Exp 5b) CONSUMIDAS.
 

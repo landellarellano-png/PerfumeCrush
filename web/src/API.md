@@ -154,7 +154,8 @@ motor.cuestionario({
     `notas.total_referencia` es 0.
   - **Orden:** por contribución a la similitud (peso en la referencia × peso en el perfume),
     de mayor a menor.
-  - **Idioma:** los acordes van en español; las notas, en inglés (CLAUDE.md).
+  - **Idioma:** los acordes van en español; las notas, con su nombre original en inglés. La
+    interfaz traduce las 150 más frecuentes con `notaEs()` (`src/notas_es.js`); el motor no.
   - **Para la interfaz:** sirve para el "porqué", por ejemplo "Comparte: vainilla, ámbar ·
     3 de 8 acordes". **No** mostrar porcentajes de "match" (CLAUDE.md).
 

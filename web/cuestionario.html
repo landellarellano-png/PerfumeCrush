@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unas preguntas · PerfumeCrush</title>
+  <meta name="description" content="Responde unas preguntas sobre los perfumes que te gustan y recibe sugerencias según notas y acordes. Proyecto personal no comercial.">
+  <link rel="stylesheet" href="src/estilos.css">
+  <script type="module" src="src/cuestionario.js"></script>
+  <!-- Sin build: dependencias declaradas para pedirlas en paralelo (ver index.html) -->
+  <link rel="modulepreload" href="src/motor.js">
+  <link rel="modulepreload" href="src/formato.js">
+  <link rel="modulepreload" href="src/notas_es.js">
+  <link rel="modulepreload" href="src/componentes.js">
+  <link rel="modulepreload" href="src/preguntas.js">
+  <link rel="preload" href="public/data/catalogo.json" as="fetch" crossorigin>
+</head>
+<body>
+  <header class="cabecera">
+    <a class="logo" href="./">PerfumeCrush</a>
+    <p class="lema">Parecidos según notas y acordes</p>
+  </header>
+
+  <main class="contenido">
+    <h1 id="pregunta">Cuéntanos qué te gusta</h1>
+    <p class="ayuda">Solo hace falta una cosa: una familia que te guste o un perfume que te encante.
+      Lo demás es opcional.</p>
+
+    <form id="cuestionario" class="cuestionario" novalidate>
+      <fieldset class="pregunta">
+        <legend>¿Hay algún perfume que te guste? <span class="opcional">(opcional, hasta 3)</span></legend>
+        <p class="nota">Es lo que más mejora las sugerencias.</p>
+        <div class="combo">
+          <label class="oculto" for="busqueda-ancla">Buscar perfume</label>
+          <input id="busqueda-ancla" class="campo-busqueda" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="Cargando catálogo…" disabled
+                 role="combobox" aria-autocomplete="list" aria-expanded="false"
+                 aria-controls="sugerencias-ancla" aria-describedby="anclas-elegidas-titulo">
+          <ul id="sugerencias-ancla" class="sugerencias" role="listbox" aria-label="Sugerencias de perfumes" hidden></ul>
+        </div>
+        <p id="estado-ancla" class="estado" role="status"></p>
+        <p id="anclas-elegidas-titulo" class="oculto">Perfumes elegidos</p>
+        <ul id="anclas-elegidas" class="anclas" aria-labelledby="anclas-elegidas-titulo"></ul>
+      </fieldset>
+
+      <fieldset class="pregunta">
+        <legend>¿Qué perfumes buscas?</legend>
+        <p class="nota">Los unisex se incluyen siempre.</p>
+        <div id="opciones-genero" class="opciones en-linea"></div>
+      </fieldset>
+
+      <fieldset class="pregunta" id="pregunta-gustan" aria-describedby="limite-gustan">
+        <legend>¿Qué familias te gustan? <span class="opcional">(hasta 3)</span></legend>
+        <p id="limite-gustan" class="nota" aria-live="polite"></p>
+        <div id="opciones-gustan" class="opciones familias"></div>
+      </fieldset>
+
+      <fieldset class="pregunta" aria-describedby="limite-rechazo">
+        <legend>¿Alguna que prefieras evitar? <span class="opcional">(opcional, hasta 3)</span></legend>
+        <p id="limite-rechazo" class="nota" aria-live="polite"></p>
+        <div id="opciones-rechazo" class="opciones familias"></div>
+      </fieldset>
+
+      <fieldset class="pregunta">
+        <legend>¿En qué temporada lo usarías? <span class="opcional">(opcional)</span></legend>
+        <div id="opciones-temporadas" class="opciones en-linea"></div>
+      </fieldset>
+
+      <fieldset class="pregunta">
+        <legend>¿De día o de noche?</legend>
+        <div id="opciones-momento" class="opciones en-linea"></div>
+      </fieldset>
+
+      <fieldset class="pregunta">
+        <legend>¿Qué intensidad prefieres?</legend>
+        <div id="opciones-intensidad" class="opciones en-linea"></div>
+      </fieldset>
+
+      <div id="errores" class="errores" role="alert" tabindex="-1" hidden></div>
+      <button class="boton boton-principal" type="submit">Ver sugerencias</button>
+      <p id="estado-cuestionario" class="estado" role="status"></p>
+      <p id="caja-reintentar" hidden>
+        <button id="reintentar" class="boton" type="button">Reintentar</button>
+      </p>
+    </form>
+
+    <section id="resultados" class="resultados" aria-labelledby="titulo-resultados" hidden>
+      <h2 id="titulo-resultados" tabindex="-1">Sugerencias para ti</h2>
+      <p id="aviso-sin-ancla" class="aviso" hidden></p>
+      <p class="nota">
+        Según las notas y acordes que describe la comunidad de Fragrantica.
+        Huele siempre antes de comprar.
+      </p>
+      <div id="secciones"></div>
+      <p><a href="#pregunta" id="cambiar-respuestas" class="enlace-suelto">Cambiar respuestas</a></p>
+    </section>
+
+    <p class="alternativa"><a href="./" class="enlace-suelto">Buscar parecidos a un perfume concreto</a></p>
+  </main>
+
+  <footer class="pie">
+    <p id="atribucion">
+      Datos: «Fragrantica Perfumes: Ratings, Notes, Votes &amp; More»
+      (<a href="https://www.kaggle.com/datasets/ledecanteur/fragrantica-perfumes" rel="noopener">Kaggle, ledecanteur</a>),
+      con datos de <a href="https://www.fragrantica.com" rel="noopener">Fragrantica</a>.
+      Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="noopener">CC BY-NC-SA 4.0</a>;
+      datos filtrados y transformados.
+    </p>
+    <p>Proyecto personal y no comercial, sin afiliación con Fragrantica ni con Kaggle.
+      Código bajo licencia MIT.</p>
+  </footer>
+</body>
+</html>

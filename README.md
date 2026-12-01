@@ -5,7 +5,7 @@ Dos funciones:
 
 1. **"Parecidos a uno"** (disponible en la web): eliges un perfume y devuelve los 10 más
    parecidos, más aparte "otras versiones de esta línea".
-2. **Cuestionario** (implementado y evaluado en `ml/`; **aún no está en la web**): respondes género, familias que te gustan y que no, temporada, momento,
+2. **Cuestionario** (disponible en la web, `cuestionario.html`): respondes género, familias que te gustan y que no, temporada, momento,
    intensidad y (opcional) perfumes que ya te gustan; devuelve dos secciones,
    *Populares* y *Fuera del radar*.
 

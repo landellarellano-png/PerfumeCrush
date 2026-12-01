@@ -448,6 +448,19 @@ PerfumeCrush/
   | 10 Mbps, 40 ms | 0.51 s | 1.72 s |
   | 1.6 Mbps, 150 ms (4G lenta) | 1.60 s (antes de G6: 8.1 s) | 8.6 s |
 - Falta: despliegue en Vercel (Root Directory = `web`) y comprobación en un móvil real.
+- Tras G1–G6: notas en español en la UI (D3) y `modulepreload` + `preload` del catálogo:
+  buscador usable en 0.34 s a 10 Mbps y 1.25 s en 4G lenta.
+
+**Estado (2026-12-01): Fase 3 completada en local** (sin desplegar, como la Fase 2).
+- `web/cuestionario.html` + `src/cuestionario.js`: ancla primero (precargada con
+  `?ancla=id` desde "Afinar con unas preguntas"), 7 preguntas, secciones *Populares* y
+  *Fuera del radar*, "porqué" sin cifras y aviso sin ancla de §5.
+- Datos y reglas del formulario en `src/preguntas.js` (sin DOM); buscador y tarjetas
+  compartidos en `src/componentes.js`.
+- `npm test`: 31/31, golden al 100 %; los 10 perfiles de ejemplo están automatizados en
+  `tests/preguntas.test.mjs`. Verificado en Edge (CDP) en móvil y escritorio, claro y
+  oscuro: validación, límite de 3 familias, anclas, foco, áreas táctiles >= 44 px y
+  consola sin errores.
 
 | Fase | Qué | Terminado cuando |
 |---|---|---|

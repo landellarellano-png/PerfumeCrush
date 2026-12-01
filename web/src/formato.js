@@ -52,9 +52,9 @@ export function frasesPorque(coincidencias, referencia = "tu referencia") {
  * Etiquetas cortas para mostrar como "chips". De la sección solo se muestra "Fuera del radar"
  * (decisión D2 de la auditoría: "Populares" dejaba a un tercio de los resultados sin etiqueta).
  */
-export function etiquetas(r) {
+export function etiquetas(r, { conSeccion = true } = {}) {
   const out = [];
-  if (r.seccion === "Fuera del radar") out.push({ texto: r.seccion, tipo: "radar" });
+  if (conSeccion && r.seccion === "Fuera del radar") out.push({ texto: r.seccion, tipo: "radar" });
   if (r.familia_dominante) out.push({ texto: r.familia_dominante, tipo: "familia" });
   if (r.etiquetas.temporada) out.push({ texto: r.etiquetas.temporada, tipo: "temporada" });
   if (r.etiquetas.marca_conocida) out.push({ texto: r.etiquetas.marca_conocida, tipo: "aviso" });
