@@ -16,3 +16,7 @@ node_modules/
 /ml/data/
 # Excepción decidida (CLAUDE.md): SÍ se versionan los artefactos derivados de la web
 # en /web/public/data/ (no los ignora ninguna regla de este archivo)
+
+# Golden tests: contienen datos derivados fuera de web/public/data -> no se versionan
+# (pendiente de decisión del usuario). Se regeneran con ml/scripts/build_artifacts.py
+/web/tests/golden.json
