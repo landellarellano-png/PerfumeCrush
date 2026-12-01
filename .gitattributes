@@ -1,2 +1,3 @@
 # Artefactos de la web: bytes exactos (sus hashes se verifican); git no debe convertir finales de línea
 web/public/data/** binary
+web/tests/golden.json binary

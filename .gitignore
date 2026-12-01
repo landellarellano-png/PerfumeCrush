@@ -14,9 +14,5 @@ node_modules/
 
 # Datos (licencia CC BY-NC-SA): crudos e intermedios NO se suben
 /ml/data/
-# Excepción decidida (CLAUDE.md): SÍ se versionan los artefactos derivados de la web
-# en /web/public/data/ (no los ignora ninguna regla de este archivo)
-
-# Golden tests: contienen datos derivados fuera de web/public/data -> no se versionan
-# (pendiente de decisión del usuario). Se regeneran con ml/scripts/build_artifacts.py
-/web/tests/golden.json
+# Excepciones decididas (CLAUDE.md): SÍ se versionan los artefactos derivados de la web
+# (/web/public/data/) y los golden tests (/web/tests/golden.json)
