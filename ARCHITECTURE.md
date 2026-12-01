@@ -403,6 +403,11 @@ PerfumeCrush/
 
 ## 11. Plan por fases
 
+**Estado (2026-11-30): Fase 1 completada.**
+- `npm test` pasa al 100 % (8 tests, 666 casos golden con bordes y casi-empates).
+- `build_artifacts.py` produce hashes idénticos en dos ejecuciones.
+- Motor en `web/src/motor.js`, API en `web/src/API.md`. Regla de "parecidos a uno" medida en Exp 7b.
+
 | Fase | Qué | Terminado cuando |
 |---|---|---|
 | 0 | Este documento | Confirmas las 4 decisiones de §10 |
