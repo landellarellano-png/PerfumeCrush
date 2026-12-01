@@ -45,6 +45,10 @@ MAX_POR_COLECCION = 2
 PESOS_INICIALES = {"w_fam": 1.0, "w_anc": 1.0,
                    "lambda_ctx": 0.3, "lambda_rej": 0.5, "lambda_q": 0.05}
 
+# Elegidos en Exp 5a (rejilla en ajuste; criterio recall@10 de relevantes sin t)
+PESOS_AJUSTADOS = {"w_fam": 1.0, "w_anc": 1.0,
+                   "lambda_ctx": 0.3, "lambda_rej": 0.25, "lambda_q": 0.1}
+
 
 class RecomendadorCuestionario:
     def __init__(self, df, AB, X1b, acordes1b):
