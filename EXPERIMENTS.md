@@ -389,6 +389,9 @@ Script: `scripts/exp03_prueba.py`. Protocolo:
   Ruido 0 = respuestas perfectas; ruido 1 = una familia cambiada y temporada al azar (p = 0.3).
 - Los tres sistemas se evalúan sobre los mismos perfiles (bootstrap pareado).
   Salida completa: `data/resultados/exp04_ajuste.txt`.
+- *Corrección posterior:* 31 perfumes tienen vectores idénticos a otro (p. ej. Molecule 01
+  y un clon), lo que crea empates exactos. El orden se hizo estable (desempate por fila);
+  esto movió solo la 3.ª decimal de "solo similitud" en el escenario B. Tablas actualizadas.
 
 Tamaño de los prototipos (perfumes por familia dominante): de 1,735 (dulce/gourmand)
 a 196 (fresca/acuática).
@@ -404,10 +407,10 @@ a 196 (fresca/acuática).
 | A | 1 | solo similitud | 0.039 | 0.007 | 0.005 | 0 % | 0.49 |
 | A | 1 | completo | 0.077 | 0.015 | 0.009 | 0 % | 0.56 |
 | B | 0 | popularidad | 0.062 | 0.012 | 0.015 | 26.0 % | 0.53 |
-| B | 0 | solo similitud | 0.480 | 0.165 | 0.139 | 0 % | 0.68 |
+| B | 0 | solo similitud | 0.482 | 0.165 | 0.139 | 0 % | 0.68 |
 | B | 0 | **completo** | **0.520** | **0.180** | 0.137 | 0 % | **0.72** |
 | B | 1 | popularidad | 0.063 | 0.013 | 0.016 | 26.7 % | 0.44 |
-| B | 1 | solo similitud | 0.447 | 0.152 | 0.130 | 0 % | 0.55 |
+| B | 1 | solo similitud | 0.447 | 0.152 | 0.131 | 0 % | 0.55 |
 | B | 1 | completo | 0.495 | 0.168 | 0.130 | 0 % | 0.58 |
 
 Género excluido en el top 10: 0 % en todos los sistemas. Marcas distintas en el top 10:
@@ -420,8 +423,8 @@ Género excluido en el top 10: 0 % en todos los sistemas. Marcas distintas en el
 |---|---|---|---|
 | A | 0 | +0.097 [+0.080, +0.113] | +0.009 [+0.006, +0.012] |
 | A | 1 | +0.038 [+0.028, +0.049] | +0.003 [+0.002, +0.005] |
-| B | 0 | +0.040 [+0.025, +0.055] | −0.002 [−0.007, +0.004] |
-| B | 1 | +0.048 [+0.032, +0.063] | −0.000 [−0.006, +0.005] |
+| B | 0 | +0.038 [+0.024, +0.054] | −0.002 [−0.008, +0.004] |
+| B | 1 | +0.048 [+0.032, +0.063] | −0.001 [−0.007, +0.005] |
 
 Completo − popularidad: gana con claridad en todo salvo **A con ruido 1**:
 hit +0.002 [−0.016, +0.020] (empate) y recall sin t −0.007 [−0.010, −0.003] (pierde).

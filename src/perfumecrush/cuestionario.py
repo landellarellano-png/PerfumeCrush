@@ -129,9 +129,19 @@ class RecomendadorCuestionario:
             ok[a] = False
         return ok
 
-    def top_con_tope_coleccion(self, score, k):
-        """Top k por score, con máximo MAX_POR_COLECCION por colección."""
-        orden = np.argsort(-score)
+    def top_con_tope_coleccion(self, score, k, preseleccion=300):
+        """Top k por score, con máximo MAX_POR_COLECCION por colección.
+
+        Por velocidad, primero ordena solo los `preseleccion` mejores; si con ellos
+        no se completan k (muchas colecciones repetidas), ordena todo el catálogo.
+        """
+        cand = np.argpartition(-score, preseleccion)[:preseleccion]
+        top = self._recorrer(score, cand[np.argsort(-score[cand], kind="stable")], k)
+        if len(top) < k:
+            top = self._recorrer(score, np.argsort(-score, kind="stable"), k)
+        return top
+
+    def _recorrer(self, score, orden, k):
         conteo, top = {}, []
         for f in orden:
             if not np.isfinite(score[f]):
@@ -145,15 +155,24 @@ class RecomendadorCuestionario:
         return top
 
     # ------------------------------------------------------------ públicos
-    def puntuar(self, resp, pesos=None):
+    def componentes(self, resp, pesos=None):
+        """Términos que no dependen de los λ (se reutilizan en la rejilla de pesos)."""
         pesos = pesos or PESOS_INICIALES
         rej = self.rechazo(resp)
-        score = (self.AB @ self.vector_usuario(resp, pesos)
-                 + pesos["lambda_ctx"] * self.contexto(resp)
-                 - pesos["lambda_rej"] * rej
-                 + pesos["lambda_q"] * self.calidad)
-        score[~self.permitidos(resp, rej)] = -np.inf
+        return {"sim": self.AB @ self.vector_usuario(resp, pesos),
+                "ctx": self.contexto(resp), "rej": rej, "q": self.calidad,
+                "permitidos": self.permitidos(resp, rej)}
+
+    @staticmethod
+    def combinar(c, pesos):
+        score = (c["sim"] + pesos["lambda_ctx"] * c["ctx"]
+                 - pesos["lambda_rej"] * c["rej"] + pesos["lambda_q"] * c["q"])
+        score[~c["permitidos"]] = -np.inf
         return score
+
+    def puntuar(self, resp, pesos=None):
+        pesos = pesos or PESOS_INICIALES
+        return self.combinar(self.componentes(resp, pesos), pesos)
 
     def recomendar(self, resp, k=10, pesos=None):
         return self.top_con_tope_coleccion(self.puntuar(resp, pesos), k)
