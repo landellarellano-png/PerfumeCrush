@@ -169,5 +169,7 @@ demo en `scripts/demo_cuestionario.py`).
   está entre las **100 marcas con más votos totales** del catálogo (≈ 11 % de las marcas,
   75 % de los votos). Afecta a ~39 % de los perfumes poco votados. El umbral es la constante
   `N_MARCAS_CONOCIDAS`.
+- **Se excluye toda la colección de cada ancla** (ancla Sauvage → fuera Sauvage EDP, Elixir…).
+  Exp 7: sin coste sobre los parecidos recomendables y algo más de diversidad de marcas.
 - Coste medido en Exp 6 (ajuste): −0.0046 de recall frente al top 10 global; dentro de su
   tercio, *Fuera del radar* encuentra casi tantos parecidos como *Populares* (0.089 vs 0.103).

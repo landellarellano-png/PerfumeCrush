@@ -627,3 +627,54 @@ Bootstrap pareado (unidad = perfume t):
 - *Cambio posterior (sin efecto en métricas):* la sección se renombró a **"Fuera del radar"** y
   se añadió la etiqueta "Marca conocida, pocas reseñas" (marca en el top 100 por votos
   totales). Ver `docs/diseno_cuestionario.md` §7.
+
+---
+
+## Exp 7 — Excluir la colección del ancla (solo ajuste, descriptivo) (2026-11-30)
+
+**Qué cambió:** nueva regla dura en el cuestionario: además del ancla, se excluye toda su
+colección (p. ej. ancla Dior Sauvage → fuera Sauvage EDP, Elixir, Parfum… 7 perfumes).
+Decisión del usuario; activa por defecto (`EXCLUIR_COLECCION_ANCLA = True`). Exp 4–6 se
+calcularon sin ella. Se mide en ajuste, escenario B (1 ancla), pesos ajustados, top 10,
+con los mismos perfiles con y sin regla. Script: `scripts/exp07_excluir_coleccion_ancla.py`;
+salida en `data/resultados/exp07_coleccion_ancla.txt`.
+
+En los perfiles B de ajuste, el objetivo t comparte colección con el ancla en el 14 % de los
+casos y el 12 % de los relevantes son de la colección del ancla.
+
+### Resultados con la verdad de campo original
+
+| Ruido | Regla | hit@10 (G) | recall@10 (rel sin t) | marcas distintas |
+|---|---|---|---|---|
+| 0 | sin | 0.518 | 0.144 | 9.17 |
+| 0 | con | 0.442 | 0.116 | 9.25 |
+| 1 | sin | 0.491 | 0.135 | 9.17 |
+| 1 | con | 0.418 | 0.110 | 9.24 |
+
+Con − sin (ruido 0): hit −0.076 [−0.089, −0.064], recall sin t −0.028 [−0.033, −0.023].
+
+### Resultados con la verdad reducida (sin perfumes de la colección del ancla)
+
+Evaluación justa: esos perfumes ya no son recomendables por diseño. 1,664 de 1,717 perfiles
+conservan algún relevante.
+
+| Ruido | Regla | hit@10 (G) | recall@10 (rel sin t) | marcas distintas |
+|---|---|---|---|---|
+| 0 | sin | 0.4519 | 0.1288 | 9.18 |
+| 0 | con | **0.4543** | **0.1299** | 9.25 |
+| 1 | sin | 0.4243 | 0.1197 | 9.18 |
+| 1 | con | **0.4285** | **0.1207** | 9.24 |
+
+Con − sin: hit +0.0024 [+0.0006, +0.0048] (ruido 0) y +0.0042 [+0.0012, +0.0072] (ruido 1);
+recall sin t +0.0011 [+0.0002, +0.0026] y +0.0011 [+0.0003, +0.0020].
+
+### Conclusión
+
+- **La caída con la verdad original es mecánica:** el 12 % de los relevantes son flankers del
+  ancla, que ahora se excluyen a propósito y la métrica cuenta como fallos.
+- **Sobre lo que sí se puede recomendar, la regla mejora ligeramente** (+0.1 pp de recall,
+  +0.2–0.4 pp de hit, IC > 0) y añade diversidad de marcas: los huecos de los flankers los
+  ocupan parecidos de otras colecciones.
+- Para el portafolio: las cifras de Exp 4–6 en el escenario B incluyen flankers del ancla
+  como aciertos; con la regla activa, la cifra comparable es la de la verdad reducida
+  (~0.13 de recall sin t).

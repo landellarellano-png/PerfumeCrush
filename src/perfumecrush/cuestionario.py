@@ -41,6 +41,9 @@ TEMPORADAS = ["winter", "spring", "summer", "autumn"]
 OBJETIVO_INTENSIDAD = {"suave": 0.2, "moderada": 0.5, "intensa": 0.8}
 UMBRAL_RECHAZO_DURO = 0.5   # strength >= 50 -> se excluye
 MAX_POR_COLECCION = 2
+# Excluir de los resultados toda la colección de cada ancla (p. ej. ancla Sauvage ->
+# fuera Sauvage EDP, Elixir...). Exp 4–6 se calcularon SIN esta regla.
+EXCLUIR_COLECCION_ANCLA = True
 
 # Secciones de resultados por tercil de popularidad (`people`) del catálogo.
 # "Fuera del radar" = tercio menos votado (no es "nicho": incluye marcas masivas).
@@ -60,8 +63,10 @@ PESOS_AJUSTADOS = {"w_fam": 1.0, "w_anc": 1.0,
 
 
 class RecomendadorCuestionario:
-    def __init__(self, df, AB, X1b, acordes1b):
+    def __init__(self, df, AB, X1b, acordes1b,
+                 excluir_coleccion_ancla=EXCLUIR_COLECCION_ANCLA):
         self.df = df
+        self.excluir_coleccion_ancla = excluir_coleccion_ancla
         self.AB = AB
         self.X = X1b  # strength/100 por acorde (para rechazo)
         col = {a: j for j, a in enumerate(acordes1b)}
@@ -141,7 +146,7 @@ class RecomendadorCuestionario:
         return np.mean(comp, axis=0) if comp else np.zeros(len(self.df))
 
     def permitidos(self, resp, rej):
-        """Filtros duros: género, rechazo fuerte y anclas."""
+        """Filtros duros: género, rechazo fuerte, anclas (y su colección)."""
         ok = np.ones(len(self.df), dtype=bool)
         if resp["genero"] == "femenino":
             ok &= self.genero != "male"
@@ -150,6 +155,8 @@ class RecomendadorCuestionario:
         ok &= rej < UMBRAL_RECHAZO_DURO
         for a in resp.get("anclas") or []:
             ok[a] = False
+            if self.excluir_coleccion_ancla:
+                ok &= self.coleccion != self.coleccion[a]
         return ok
 
     def top_con_tope_coleccion(self, score, k, preseleccion=300):
