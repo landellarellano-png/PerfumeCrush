@@ -6,6 +6,9 @@
   <title>PerfumeCrush · Parecidos a un perfume que te encanta</title>
   <meta name="description" content="Encuentra perfumes parecidos a uno que te encanta, según sus notas y acordes. Proyecto personal no comercial.">
   <link rel="stylesheet" href="src/estilos.css">
+  <!-- Modo elegido a mano (tema.js), aplicado antes de pintar para que no parpadee -->
+  <script>try { var t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}</script>
+  <script type="module" src="src/tema.js"></script>
   <script type="module" src="src/ui.js"></script>
   <!-- Sin build: se declaran aquí las dependencias para que el navegador las pida en paralelo
        en vez de descubrirlas import a import. catalogo.json es la fase 1 de la carga
@@ -14,12 +17,18 @@
   <link rel="modulepreload" href="src/formato.js">
   <link rel="modulepreload" href="src/notas_es.js">
   <link rel="modulepreload" href="src/componentes.js">
+  <link rel="modulepreload" href="src/familias.js">
   <link rel="preload" href="public/data/catalogo.json" as="fetch" crossorigin>
 </head>
 <body>
   <header class="cabecera">
-    <a class="logo" href="./">PerfumeCrush</a>
-    <p class="lema">Parecidos según notas y acordes</p>
+    <div class="marca">
+      <a class="logo" href="./">PerfumeCrush</a>
+      <p class="lema">Parecidos según notas y acordes</p>
+    </div>
+    <button id="cambiar-tema" class="boton-tema" type="button" aria-pressed="false" hidden>
+      <span class="boton-tema-icono" aria-hidden="true">🌙</span><span class="boton-tema-texto">Modo oscuro</span>
+    </button>
   </header>
 
   <main class="contenido">
@@ -40,10 +49,11 @@
         <button id="reintentar" class="boton" type="button">Reintentar</button>
       </p>
 
-      <p class="alternativa">
-        ¿No conoces ninguno? <a href="cuestionario.html">Responde unas preguntas</a>
-        y te sugerimos algunos.
-      </p>
+      <a class="atajo-cuestionario" href="cuestionario.html">
+        <span class="atajo-emojis" aria-hidden="true">🍋🌹🪵</span>
+        <span class="atajo-texto"><strong>¿No conoces ninguno?</strong>
+          Responde unas preguntas y te sugerimos algunos.</span>
+      </a>
     </section>
 
     <section id="resultados" class="resultados" aria-live="polite" hidden>
@@ -73,7 +83,11 @@
       Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="noopener">CC BY-NC-SA 4.0</a>;
       datos filtrados y transformados.
     </p>
-    <p><a href="como-funciona.html">Cómo funciona: método, cifras y límites</a></p>
+    <nav class="pie-nav" aria-label="Secciones">
+      <a href="./">Parecidos a uno</a>
+      <a href="cuestionario.html">Unas preguntas</a>
+      <a href="como-funciona.html">Cómo funciona: método, cifras y límites</a>
+    </nav>
     <p>Proyecto personal y no comercial, sin afiliación con Fragrantica ni con Kaggle.
       Código bajo licencia MIT.</p>
   </footer>

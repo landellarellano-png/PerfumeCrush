@@ -4,6 +4,7 @@
 
 import { listaCorta } from "./formato.js";
 import { notaEs } from "./notas_es.js";
+import { estiloFamilia } from "./familias.js";
 
 export const MAX_ANCLAS = 3;
 export const MAX_FAMILIAS = 3;
@@ -15,7 +16,7 @@ export const NOTAS_PROPIAS_PEDIDAS = 6;
 
 /**
  * Las 13 familias en el orden del motor (`motor.familias`; un test lo comprueba) con
- * ejemplos para quien no conoce la jerga. Se declaran aquí para pintar el formulario
+ * ejemplos para quien no conoce la jerga; el emoji sale de familias.js. Se declaran aquí para pintar el formulario
  * sin esperar a modelo.bin.
  */
 export const FAMILIAS = [
@@ -32,32 +33,32 @@ export const FAMILIAS = [
   { id: "amaderada", texto: "Amaderada", ejemplos: "sándalo, cedro, pachulí" },
   { id: "cuero / ahumada", texto: "Cuero / ahumada", ejemplos: "cuero, tabaco, humo" },
   { id: "almizclada / polvosa", texto: "Almizclada / polvosa", ejemplos: "almizcle, talco, jabón" },
-];
+].map((f) => ({ ...f, emoji: estiloFamilia(f.id).emoji }));
 
 export const GENEROS = [
-  { id: "indiferente", texto: "Me da igual" },
-  { id: "femenino", texto: "Femeninos" },
-  { id: "masculino", texto: "Masculinos" },
+  { id: "indiferente", emoji: "✨", texto: "Me da igual" },
+  { id: "femenino", emoji: "👩", texto: "Femeninos" },
+  { id: "masculino", emoji: "👨", texto: "Masculinos" },
 ];
 
 export const TEMPORADAS = [
-  { id: "spring", texto: "Primavera" },
-  { id: "summer", texto: "Verano" },
-  { id: "autumn", texto: "Otoño" },
-  { id: "winter", texto: "Invierno" },
+  { id: "spring", emoji: "🌷", texto: "Primavera" },
+  { id: "summer", emoji: "☀️", texto: "Verano" },
+  { id: "autumn", emoji: "🍂", texto: "Otoño" },
+  { id: "winter", emoji: "❄️", texto: "Invierno" },
 ];
 
 export const MOMENTOS = [
-  { id: "", texto: "Ambos" },
-  { id: "day", texto: "De día" },
-  { id: "night", texto: "De noche" },
+  { id: "", emoji: "🌓", texto: "Ambos" },
+  { id: "day", emoji: "🌤️", texto: "De día" },
+  { id: "night", emoji: "🌙", texto: "De noche" },
 ];
 
 export const INTENSIDADES = [
-  { id: "", texto: "Me da igual" },
-  { id: "suave", texto: "Suave", ayuda: "cerca de la piel" },
-  { id: "moderada", texto: "Moderada" },
-  { id: "intensa", texto: "Intensa", ayuda: "se nota a distancia" },
+  { id: "", emoji: "🤷", texto: "Me da igual" },
+  { id: "suave", emoji: "🪶", texto: "Suave", ayuda: "cerca de la piel" },
+  { id: "moderada", emoji: "🌬️", texto: "Moderada" },
+  { id: "intensa", emoji: "💥", texto: "Intensa", ayuda: "se nota a distancia" },
 ];
 
 /** Aviso obligatorio sin perfume de referencia (ARCHITECTURE.md §5). */
@@ -130,3 +131,65 @@ export const SECCIONES = [
   { id: "Populares", titulo: "Populares", nota: "Muy votados en Fragrantica." },
   { id: "Fuera del radar", titulo: "Fuera del radar", nota: "Con menos votos en Fragrantica: menos conocidos, no peores." },
 ];
+
+// ------------------------------------------------------------ asistente por pasos
+/**
+ * Pasos del cuestionario, en orden. La interfaz cuenta "Pregunta X / N" con PASOS.length.
+ * `corto` se usa en el resumen de respuestas de los resultados.
+ * Un paso sin respuesta queda en null (género, momento, intensidad) o [] (listas), para
+ * distinguir "aún no respondió" de "Me da igual" / "Ambos" (id "").
+ */
+export const PASOS = [
+  { id: "anclas", corto: "Perfumes que te gustan" },
+  { id: "genero", corto: "Qué perfumes buscas" },
+  { id: "gustan", corto: "Familias que te gustan" },
+  { id: "rechazo", corto: "Familias que evitas" },
+  { id: "cuando", corto: "Temporada y momento" },
+  { id: "intensidad", corto: "Intensidad" },
+];
+
+/**
+ * ¿Se puede pasar de este paso sin responder? Los perfumes y las familias a evitar, siempre;
+ * las familias que gustan, solo si ya hay un perfume de referencia (basta una de las dos cosas).
+ */
+export function pasoOpcional(id, f) {
+  if (id === "anclas" || id === "rechazo") return true;
+  if (id === "gustan") return f.anclas.length > 0;
+  return false;
+}
+
+/** ¿El paso tiene respuesta? En "cuando" lo obligatorio es el momento; la temporada es opcional. */
+export function pasoRespondido(id, f) {
+  switch (id) {
+    case "anclas": return f.anclas.length > 0;
+    case "genero": return f.genero != null;
+    case "gustan": return f.gustan.length > 0;
+    case "rechazo": return f.rechazo.length > 0;
+    case "cuando": return f.momento != null;
+    case "intensidad": return f.intensidad != null;
+    default: throw new Error(`Paso desconocido: ${id}`);
+  }
+}
+
+export const puedeAvanzar = (id, f) => pasoOpcional(id, f) || pasoRespondido(id, f);
+
+const textoDe = (opciones, id) => opciones.find((o) => o.id === id)?.texto ?? "";
+/** "Cítrica y amaderada": la lista con mayúscula solo al principio, como una frase. */
+const frase = (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+const textos = (opciones, ids) => frase(listaCorta(ids.map((id) => textoDe(opciones, id))));
+
+/** Respuesta de un paso en pocas palabras, para el resumen de los resultados. */
+export function resumenPaso(id, f) {
+  switch (id) {
+    case "anclas": return f.anclas.length ? listaCorta(f.anclas.map((a) => a.nombre)) : "Ninguno";
+    case "genero": return textoDe(GENEROS, f.genero ?? "indiferente");
+    case "gustan": return f.gustan.length ? textos(FAMILIAS, f.gustan) : "Ninguna";
+    case "rechazo": return f.rechazo.length ? textos(FAMILIAS, f.rechazo) : "Ninguna";
+    case "cuando": {
+      const momento = f.momento ? textoDe(MOMENTOS, f.momento) : "De día y de noche";
+      return f.temporadas.length ? `${textos(TEMPORADAS, f.temporadas)}, ${momento.toLowerCase()}` : momento;
+    }
+    case "intensidad": return textoDe(INTENSIDADES, f.intensidad ?? "");
+    default: throw new Error(`Paso desconocido: ${id}`);
+  }
+}

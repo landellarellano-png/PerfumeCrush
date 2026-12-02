@@ -6,12 +6,20 @@
   <title>Cómo funciona · PerfumeCrush</title>
   <meta name="description" content="Cómo PerfumeCrush encuentra perfumes parecidos, qué tan bien funciona y qué no sabe hacer. Método, cifras y límites.">
   <link rel="stylesheet" href="src/estilos.css">
+  <!-- Modo elegido a mano (tema.js), aplicado antes de pintar para que no parpadee -->
+  <script>try { var t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}</script>
+  <script type="module" src="src/tema.js"></script>
   <script type="module" src="src/como-funciona.js"></script>
 </head>
 <body>
   <header class="cabecera">
-    <a class="logo" href="./">PerfumeCrush</a>
-    <p class="lema">Parecidos según notas y acordes</p>
+    <div class="marca">
+      <a class="logo" href="./">PerfumeCrush</a>
+      <p class="lema">Parecidos según notas y acordes</p>
+    </div>
+    <button id="cambiar-tema" class="boton-tema" type="button" aria-pressed="false" hidden>
+      <span class="boton-tema-icono" aria-hidden="true">🌙</span><span class="boton-tema-texto">Modo oscuro</span>
+    </button>
   </header>
 
   <main class="contenido explicacion">
@@ -87,12 +95,12 @@
       <p>Para tener una referencia, en una prueba final con perfumes que no se usaron para
         diseñarla, contamos cuántos de cada 100 parecidos votados encontraba cada forma de recomendar:</p>
       <ul class="comparacion">
-        <li><span class="comp-cuanto" data-exp="3" data-valor="0.183">18</span>
+        <li style="--cuanto: 18.3"><span class="comp-cuanto" data-exp="3" data-valor="0.183">18</span>
           <span>PerfumeCrush</span></li>
-        <li><span class="comp-cuanto" data-exp="3" data-valor="0.135">14</span>
+        <li style="--cuanto: 13.5"><span class="comp-cuanto" data-exp="3" data-valor="0.135">14</span>
           <span>Las sugerencias de Fragrantica basadas en lo que hace la gente
             (<em>a quienes les gustó esto también les gustó…</em>)</span></li>
-        <li><span class="comp-cuanto" data-exp="3" data-valor="0.012">1</span>
+        <li style="--cuanto: 1.2"><span class="comp-cuanto" data-exp="3" data-valor="0.012">1</span>
           <span>Recomendar siempre lo más popular</span></li>
       </ul>
       <p>PerfumeCrush encuentra más parecidos que las sugerencias de Fragrantica sin usar datos
@@ -121,7 +129,7 @@
           (500 o más; 200 si son de 2020 o después). <em>Fuera del radar</em> significa “menos
           votados dentro de los conocidos”, no perfumería de nicho.</li>
       </ul>
-      <p><a href="#tecnico" class="enlace-suelto ir-tecnico">Ver el detalle técnico</a></p>
+      <p><a href="#tecnico" class="boton boton-secundario ir-tecnico">Ver el detalle técnico</a></p>
     </section>
 
     <!-- ============================================================ TÉCNICO -->
@@ -238,7 +246,7 @@
         afiliación con Fragrantica ni con Kaggle.</p>
     </section>
 
-    <p class="alternativa"><a href="./" class="enlace-suelto">Buscar parecidos a un perfume</a></p>
+    <p class="alternativa"><a href="./" class="boton boton-secundario">Buscar parecidos a un perfume</a></p>
   </main>
 
   <footer class="pie">
@@ -249,7 +257,11 @@
       Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" rel="noopener">CC BY-NC-SA 4.0</a>;
       datos filtrados y transformados.
     </p>
-    <p><a href="como-funciona.html" aria-current="page">Cómo funciona: método, cifras y límites</a></p>
+    <nav class="pie-nav" aria-label="Secciones">
+      <a href="./">Parecidos a uno</a>
+      <a href="cuestionario.html">Unas preguntas</a>
+      <a href="como-funciona.html" aria-current="page">Cómo funciona: método, cifras y límites</a>
+    </nav>
     <p>Proyecto personal y no comercial, sin afiliación con Fragrantica ni con Kaggle.
       Código bajo licencia MIT.</p>
   </footer>

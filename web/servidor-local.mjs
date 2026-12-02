@@ -22,7 +22,7 @@ const TIPOS = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".bin": "application/octet-stream",
-  ".md": "text/markdown; charset=utf-8", ".svg": "image/svg+xml", ".ico": "image/x-icon",
+  ".md": "text/markdown; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ico": "image/x-icon",
 };
 const COMPRIMIBLE = new Set([".html", ".css", ".js", ".mjs", ".json", ".bin", ".md", ".svg"]);
 const cache = new Map(); // ruta -> {br, gzip, plano, mtime}

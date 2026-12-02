@@ -65,3 +65,28 @@ export function etiquetas(r, { conSeccion = true } = {}) {
 export function tituloOtrasVersiones(n) {
   return n === 1 ? "1 versión más de esta línea" : `${n} versiones más de esta línea`;
 }
+
+/**
+ * Separa una frase del "porqué" para mostrar sus notas o acordes como chips, sin cambiar
+ * el texto: "Comparte 3 de los 8 acordes de X: vainilla, ámbar y dulce" ->
+ * { titulo: "Comparte 3 de los 8 acordes de X:", items: ["vainilla", "ámbar", "dulce"], resto: "" }.
+ * Con "… y 3 más" al final, resto = "y 3 más". Sin ": " devuelve null (se muestra como texto).
+ * Funciona porque ningún nombre de nota o acorde lleva coma ni " y " (lo comprueba npm test).
+ */
+export function partirFrase(frase) {
+  const i = frase.indexOf(": ");
+  if (i < 0) return null;
+  const titulo = frase.slice(0, i + 1);
+  let lista = frase.slice(i + 2);
+  let resto = "";
+  const mas = lista.match(/^(.*) (y \d+ más)$/);
+  if (mas) [, lista, resto] = mas;
+  const items = lista.split(", ");
+  if (!resto) {
+    const ultimo = items.pop();
+    const j = ultimo.lastIndexOf(" y ");
+    if (j < 0) items.push(ultimo);
+    else items.push(ultimo.slice(0, j), ultimo.slice(j + 3));
+  }
+  return { titulo, items, resto };
+}

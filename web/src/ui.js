@@ -3,7 +3,8 @@
 
 import { cargarEnDosFases } from "./motor.js";
 import { frasesPorque, lineaMarca, tituloOtrasVersiones } from "./formato.js";
-import { chips, crearBuscador, el, tarjeta } from "./componentes.js";
+import { chips, crearBuscador, el, frasco, tarjeta } from "./componentes.js";
+import { estiloFamilia } from "./familias.js";
 
 const $ = (id) => document.getElementById(id);
 const entrada = $("busqueda");
@@ -105,13 +106,16 @@ async function mostrarParecidos(id, { actualizarUrl = true } = {}) {
   const afinar = el("a", "afinar", "Afinar con unas preguntas");
   afinar.href = `cuestionario.html?ancla=${ref.id}`;
   afinar.setAttribute("aria-label", `Afinar con unas preguntas, partiendo de ${ref.nombre}`);
-  cajaRef.replaceChildren(
+  const cuerpoRef = el("div", "referencia-cuerpo");
+  cuerpoRef.append(
     el("p", "r-etiqueta", "Parecidos a"),
     el("p", "r-nombre", ref.nombre),
     el("p", "r-marca", lineaMarca(ref, catalogo.generoSiHomonimo(ref.id))),
     chips(ref),
     afinar,
   );
+  cajaRef.replaceChildren(frasco(ref.familia_dominante, "referencia-frasco"), cuerpoRef);
+  cajaRef.style.setProperty("--color-familia", `var(--fam-${estiloFamilia(ref.familia_dominante).color})`);
 
   $("lista-parecidos").replaceChildren(...resultados.map((r) => tarjetaParecido(r, ref.nombre)));
 
